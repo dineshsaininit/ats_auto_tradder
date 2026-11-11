@@ -1,0 +1,9 @@
+smartapi-python
+pyotp
+logzero
+websocket-client
+fastapi
+uvicorn[standard]
+python-dotenv
+requests
+orjson
