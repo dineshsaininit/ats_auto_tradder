@@ -168,6 +168,19 @@ canvas{display:block;width:100%;height:150px}
 .tape{max-height:240px;overflow:auto}
 .tape td{padding:4px 10px;font-family:var(--mono);font-size:12px}
 
+/* ---------- charts ---------- */
+.seg{display:flex;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:2px;gap:1px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--muted);padding:5px 9px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--brandbg);color:var(--brand2);box-shadow:inset 0 0 0 1px rgba(24,214,198,.3)}
+#lwc{height:calc(100vh - 262px);min-height:440px}
+.clegend{position:absolute;left:12px;top:8px;z-index:3;font:12px var(--mono);color:var(--muted);pointer-events:none;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;max-width:calc(100% - 90px)}
+.clegend b{color:var(--text);font-weight:600}
+.clegend .nm{font:700 13px Inter,sans-serif;color:var(--text)}
+.clegend .live{color:var(--up);font:700 10px Inter;letter-spacing:.1em}
+.clegend .live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:pulse 1.6s infinite}
+.ikey{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
 /* ---------- AI analyst ---------- */
 .ai-tool{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;padding:14px}
 .fld{display:flex;flex-direction:column;gap:5px}
@@ -235,7 +248,8 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
     <button data-p="watch">Watchlist <kbd>1</kbd></button>
     <button data-p="chain">Option Chain <kbd>2</kbd></button>
     <button data-p="fut">Futures <kbd>3</kbd></button>
-    <button data-p="ai">✦ AI Analyst <kbd>4</kbd></button>
+    <button data-p="chart">Charts <kbd>4</kbd></button>
+    <button data-p="ai">✦ AI Analyst <kbd>5</kbd></button>
   </nav>
   <div class="hstats">
     <div class="hs opt"><b class="num" id="tps">0</b><span>Ticks / sec</span></div>
@@ -292,6 +306,21 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
       </div>
     </section>
 
+    <!-- CHARTS -->
+    <section class="page card" id="p-chart">
+      <div class="ctool">
+        <div class="search" style="max-width:240px;margin-left:0;flex:0 1 240px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="chQ" placeholder="Chart symbol…" autocomplete="off"><div class="results" id="chRes"></div>
+        </div>
+        <div class="seg" id="chTf"><button data-v="tick">Tick</button><button data-v="1m">1m</button><button data-v="3m">3m</button><button data-v="5m">5m</button><button data-v="10m">10m</button><button data-v="15m">15m</button><button data-v="30m">30m</button><button data-v="1h">1H</button><button data-v="1D">1D</button></div>
+        <div class="seg" id="chType"><button data-v="candle">Candles</button><button data-v="hollow">Hollow</button><button data-v="ha">Heikin Ashi</button><button data-v="bar">Bars</button><button data-v="line">Line</button><button data-v="area">Area</button><button data-v="baseline">Baseline</button></div>
+        <div class="seg" id="chInd"><button data-v="vol">Volume</button><button data-v="ema9">EMA 9</button><button data-v="ema21">EMA 21</button><button data-v="sma50">SMA 50</button><button data-v="vwap">VWAP</button><button data-v="bb">Bollinger</button></div>
+        <span id="cStatus" class="dim" style="margin-left:auto;font-size:12px"></span>
+      </div>
+      <div style="position:relative"><div id="lwc"></div><div class="clegend" id="cLegend"></div></div>
+    </section>
+
     <!-- AI ANALYST -->
     <div class="page" id="p-ai">
       <section class="card">
@@ -332,7 +361,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
     <div class="card">
       <div class="quote">
         <div class="q-top"><span class="q-sym" id="dsym">–</span><span class="q-ex" id="dex"></span>
-          <span class="q-act"><button class="btn" id="dChain" style="display:none">Chain →</button><button class="btn pri" id="dWatch" style="display:none">☆ Watch</button></span></div>
+          <span class="q-act"><button class="btn" id="dChart">📈 Chart</button><button class="btn" id="dChain" style="display:none">Chain →</button><button class="btn pri" id="dWatch" style="display:none">☆ Watch</button></span></div>
         <div class="q-ltp"><b class="num" id="dltp">–</b><span id="dchg"></span></div>
         <div class="q-time" id="dtime"></div>
         <canvas id="chart"></canvas>
@@ -357,6 +386,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
   </aside>
 </main>
 
+<script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -416,6 +446,7 @@ function sendView(){
     CH.keys.forEach(k=>s.add(k));
     FUTK.forEach(k=>s.add(k));
     if(sel) s.add(sel);
+    if(CHART.k) s.add(CHART.k);
     const keys=[...s].sort(), j=keys.join(',');
     if(j!==lastView){ lastView=j; send({action:'view',keys}); }
   },15);
@@ -435,6 +466,7 @@ function onTick(t){
     if(k===sel) tapeQ.push(h[h.length-1]);
   }
   dirty.add(k);
+  if(k===CHART.k && CHART.ready){ if(CHART.tf==='tick') CHART.dirty=true; else chartTick(t); }
   if(k===sel) detailDirty=true;
   if(k===CH.spotK || k===CH.futK) CH.spotMoved=true;
 }
@@ -449,19 +481,20 @@ function setStatus(s){
 }
 
 /* =================== pages / nav =================== */
-const PAGES=['watch','chain','fut','ai'];
+const PAGES=['watch','chain','fut','chart','ai'];
 function show(p){
   page=p; $('main').classList.toggle('nodetail',p==='ai'); if(p==='ai') aiInit(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
   if(location.hash!=='#'+p) history.replaceState(null,'','#'+p);
   store.set('page',p);
   if(p==='chain' && CH.built) requestAnimationFrame(scrollAtm);
+  if(p==='chart') requestAnimationFrame(chartOpen);
 }
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.p); };
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PAGES.includes(h)&&h!==page) show(h); });
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
-  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('ai');
+  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai');
   else if(e.key==='/'){ e.preventDefault(); show('watch'); $('q').focus(); }
 });
 
@@ -726,6 +759,7 @@ function updFutSpot(k,t){
 function select(k){
   if(!k) return;
   sel=k; detailDirty=true; tapeQ=[]; markSel(); rebuildTape(); sendView();
+  if(page==='chart' && CHART.k!==k) loadChart(k);
 }
 function markSel(){
   document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
@@ -733,6 +767,7 @@ function markSel(){
   const c=CH.cell[sel]; if(c) (c.side==='ce'?[...c.tr.children].slice(0,6):[...c.tr.children].slice(7)).forEach(td=>td.classList.add('sel'));
 }
 $('dWatch').onclick=()=>{ const m=META[sel]; if(!m||WLK.has(sel)) return; const [e,tk]=sel.split(':'); send({action:'add',item:{exch:+e,token:tk,symbol:m.symbol,name:m.name||''}}); };
+$('dChart').onclick=()=>show('chart');
 $('dChain').onclick=()=>{ const n=META[sel]?.fno||FNO_BY_SPOT[sel]; if(!n||!FNOM[n]) return; $('cName').value=n; show('chain'); if(CH.name!==n) loadChain(n,store.get('chainExp:'+n,'')); };
 
 function renderDetail(){
@@ -830,6 +865,7 @@ function frame(now){
   if(CH.built && page==='chain' && now-CH.sumT>250){ CH.sumT=now; chainSummary(env); }
   if(detailDirty){ renderDetail(); detailDirty=false; }
   if(tapeQ.length) flushTape();
+  chartFlush();
   requestAnimationFrame(frame);
 }
 
@@ -861,6 +897,172 @@ function addItem(s){
   if(!WLK.has(k)) send({action:'add',item:{exch:s.exch,token:s.token,symbol:s.symbol,name:s.name}});
   q.value=''; R.classList.remove('show'); select(k);
 }
+
+/* =================== charts (TradingView Lightweight Charts) =================== */
+const IST=19800;   // chart times are shifted to IST so the axis reads exchange time
+const CHART={k:null,tf:store.get('cTf','5m'),type:store.get('cType','candle'),
+  ind:Object.assign({vol:true,ema9:true,ema21:true,sma50:false,vwap:false,bb:false},store.get('cInd',{})),
+  bars:[],secs:300,lastCum:null,chart:null,main:null,vol:null,lines:{},pcLine:null,ready:false,dirty:false,loading:0,ticks:[],tickN:0,tickBase:1e9};
+const pad2=n=>String(n).padStart(2,'0');
+const isTick=()=>CHART.tf==='tick';
+const IND_COL={ema9:'#f5b942',ema21:'#a78bfa',sma50:'#60a5fa',vwap:'#f472b6',bbU:'rgba(133,151,180,.7)',bbM:'rgba(133,151,180,.4)',bbL:'rgba(133,151,180,.7)'};
+function tickLabel(t,type){
+  if(isTick()){ const ms=CHART.ticks[t-CHART.tickBase]; return ms?tf.format(new Date(ms)):''; }
+  const d=new Date(t*1000);
+  if(type===0) return String(d.getUTCFullYear());
+  if(type===1) return MON[d.getUTCMonth()];
+  if(type===2) return d.getUTCDate()+' '+MON[d.getUTCMonth()];
+  return pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())+(type===4?':'+pad2(d.getUTCSeconds()):'');
+}
+function timeLabel(t){
+  if(isTick()){ const ms=CHART.ticks[t-CHART.tickBase]; return ms?tm(ms):''; }
+  const d=new Date(t*1000);
+  return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`+(CHART.secs<86400?`  ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`:'');
+}
+function chartInit(){
+  if(CHART.chart) return;
+  CHART.chart=LightweightCharts.createChart($('lwc'),{autoSize:true,
+    layout:{background:{type:'solid',color:'#0b1422'},textColor:'#8597b4',fontFamily:'JetBrains Mono, Consolas, monospace',fontSize:11},
+    grid:{vertLines:{color:'rgba(133,151,180,.06)'},horzLines:{color:'rgba(133,151,180,.06)'}},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal,vertLine:{color:'rgba(24,214,198,.45)',labelBackgroundColor:'#13223a'},horzLine:{color:'rgba(24,214,198,.45)',labelBackgroundColor:'#13223a'}},
+    rightPriceScale:{borderColor:'#1a2840',scaleMargins:{top:.1,bottom:.22}},
+    timeScale:{borderColor:'#1a2840',timeVisible:true,secondsVisible:false,rightOffset:8,barSpacing:7,tickMarkFormatter:tickLabel},
+    localization:{priceFormatter:v=>f2.format(v),timeFormatter:timeLabel}});
+  CHART.chart.subscribeCrosshairMove(legend);
+  const seg=(id,get,set)=>{ const el=$(id); const paint=()=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',get(b.dataset.v))); el.onclick=e=>{ const b=e.target.closest('button'); if(b){ set(b.dataset.v); paint(); } }; paint(); return paint; };
+  CHART.paintTf=seg('chTf',v=>v===CHART.tf,v=>{ CHART.tf=v; store.set('cTf',v); loadChart(CHART.k); });
+  seg('chType',v=>v===CHART.type,v=>{ CHART.type=v; store.set('cType',v); if(isTick()){ CHART.tf='5m'; store.set('cTf','5m'); CHART.paintTf(); loadChart(CHART.k); } else { buildSeries(); renderAll(false); } });
+  seg('chInd',v=>CHART.ind[v],v=>{ CHART.ind[v]=!CHART.ind[v]; store.set('cInd',CHART.ind); buildSeries(); renderAll(false); });
+}
+function chartOpen(){ chartInit(); if(CHART.k!==sel || !CHART.ready) loadChart(sel); }
+function prevClose(){ return T[CHART.k]?.c||null; }
+function buildSeries(){
+  const c=CHART.chart; if(!c) return;
+  for(const k in CHART.lines) c.removeSeries(CHART.lines[k]); CHART.lines={};
+  if(CHART.main){ c.removeSeries(CHART.main); CHART.main=null; }
+  if(CHART.vol){ c.removeSeries(CHART.vol); CHART.vol=null; }
+  const up='#22d38f', dn='#ff4f6d', pfmt={type:'price',precision:2,minMove:0.01}, ty=isTick()?'tick':CHART.type;
+  const cs=o=>c.addCandlestickSeries(Object.assign({upColor:up,downColor:dn,borderUpColor:up,borderDownColor:dn,wickUpColor:up,wickDownColor:dn,priceFormat:pfmt},o));
+  if(ty==='candle'||ty==='ha') CHART.main=cs({});
+  else if(ty==='hollow') CHART.main=cs({upColor:'rgba(0,0,0,0)'});
+  else if(ty==='bar') CHART.main=c.addBarSeries({upColor:up,downColor:dn,thinBars:false,priceFormat:pfmt});
+  else if(ty==='line'||ty==='tick') CHART.main=c.addLineSeries({color:'#18d6c6',lineWidth:2,priceFormat:pfmt,lineType:ty==='tick'?1:0});
+  else if(ty==='area') CHART.main=c.addAreaSeries({lineColor:'#18d6c6',topColor:'rgba(24,214,198,.28)',bottomColor:'rgba(24,214,198,0)',lineWidth:2,priceFormat:pfmt});
+  else CHART.main=c.addBaselineSeries({baseValue:{type:'price',price:prevClose()||0},topLineColor:up,bottomLineColor:dn,topFillColor1:'rgba(34,211,143,.25)',topFillColor2:'rgba(34,211,143,0)',bottomFillColor1:'rgba(255,79,109,0)',bottomFillColor2:'rgba(255,79,109,.25)',lineWidth:2,priceFormat:pfmt});
+  if(CHART.ind.vol && ty!=='tick'){
+    CHART.vol=c.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'vol',lastValueVisible:false,priceLineVisible:false});
+    c.priceScale('vol').applyOptions({scaleMargins:{top:.82,bottom:0}});
+  }
+  if(ty!=='tick') for(const k of ['ema9','ema21','sma50','vwap','bb']) if(CHART.ind[k])
+    (k==='bb'?['bbU','bbM','bbL']:[k]).forEach(n=>{ CHART.lines[n]=c.addLineSeries({color:IND_COL[n],lineWidth:n==='vwap'?2:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false,lineStyle:n==='bbM'?2:0}); });
+  const pc=prevClose(); CHART.pcLine = pc ? CHART.main.createPriceLine({price:pc,color:'rgba(133,151,180,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'prev close'}) : null;
+}
+function haOf(b){ const out=[]; let po=null,pc=null; for(const x of b){ const cl=(x.open+x.high+x.low+x.close)/4, op=po==null?(x.open+x.close)/2:(po+pc)/2; out.push({time:x.time,open:op,high:Math.max(x.high,op,cl),low:Math.min(x.low,op,cl),close:cl}); po=op; pc=cl; } return out; }
+function mainData(){ const b=CHART.bars, ty=CHART.type; if(ty==='ha') return haOf(b); if(ty==='line'||ty==='area'||ty==='baseline') return b.map(x=>({time:x.time,value:x.close})); return b; }
+const volPt=x=>({time:x.time,value:x.volume||0,color:x.close>=x.open?'rgba(34,211,143,.32)':'rgba(255,79,109,.32)'});
+function ema(n){ const k=2/(n+1); let e=null; return CHART.bars.map(x=>{ e=e==null?x.close:x.close*k+e*(1-k); return {time:x.time,value:e}; }); }
+function sma(n){ const b=CHART.bars,o=[]; let s=0; for(let i=0;i<b.length;i++){ s+=b[i].close; if(i>=n) s-=b[i-n].close; if(i>=n-1) o.push({time:b[i].time,value:s/n}); } return o; }
+function vwap(){ let pv=0,v=0,day=-1; return CHART.bars.map(x=>{ const d=Math.floor(x.time/86400); if(d!==day){ day=d; pv=0; v=0; } const tp=(x.high+x.low+x.close)/3, q=x.volume||0; pv+=tp*q; v+=q; return {time:x.time,value:v?pv/v:tp}; }); }
+function boll(n=20,m=2){ const b=CHART.bars,U=[],M=[],L=[]; for(let i=n-1;i<b.length;i++){ let s=0,q=0; for(let j=i-n+1;j<=i;j++) s+=b[j].close; const mu=s/n; for(let j=i-n+1;j<=i;j++) q+=(b[j].close-mu)**2; const sd=Math.sqrt(q/n); U.push({time:b[i].time,value:mu+m*sd}); M.push({time:b[i].time,value:mu}); L.push({time:b[i].time,value:mu-m*sd}); } return {bbU:U,bbM:M,bbL:L}; }
+function indData(){ const o={}, I=CHART.ind; if(I.ema9) o.ema9=ema(9); if(I.ema21) o.ema21=ema(21); if(I.sma50) o.sma50=sma(50); if(I.vwap) o.vwap=vwap(); if(I.bb) Object.assign(o,boll()); return o; }
+function renderAll(fit){
+  if(!CHART.main) return;
+  if(isTick()){ renderTicks(); return; }
+  CHART.main.setData(mainData());
+  if(CHART.vol) CHART.vol.setData(CHART.bars.map(volPt));
+  const d=indData(); for(const k in CHART.lines) CHART.lines[k].setData(d[k]||[]);
+  if(fit){ const n=CHART.bars.length; if(n) CHART.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-160),to:n+8}); }
+  legend();
+}
+function renderTicks(){
+  const h=HIST[CHART.k]||[];
+  CHART.ticks=h.map(p=>p.ts); CHART.tickN=h.length;
+  CHART.main.setData(h.map((p,i)=>({time:CHART.tickBase+i,value:p.p})));
+  CHART.chart.timeScale().scrollToRealTime(); legend();
+}
+async function loadChart(k){
+  if(!k) return;
+  chartInit();
+  const tok=++CHART.loading;
+  CHART.k=k; CHART.ready=false; CHART.bars=[]; CHART.lastCum=null; CHART.dirty=false;
+  sendView(); buildSeries(); legend();
+  if(isTick()){ CHART.ready=true; renderTicks(); $('cStatus').textContent='every tick as it arrives'; return; }
+  $('cStatus').innerHTML='<span class="spin"></span> loading history…';
+  const r=await fetch(`/api/candles?k=${encodeURIComponent(k)}&tf=${CHART.tf}`).then(r=>r.json()).catch(e=>({error:String(e),bars:[]}));
+  if(tok!==CHART.loading) return;
+  CHART.secs=r.secs||({'1m':60,'3m':180,'5m':300,'10m':600,'15m':900,'30m':1800,'1h':3600,'1D':86400}[CHART.tf]);
+  CHART.bars=(r.bars||[]).map(([t,o,h,l,c,v])=>({time:t+IST,open:o,high:h,low:l,close:c,volume:v}));
+  CHART.ready=true; buildSeries(); renderAll(true);
+  $('cStatus').textContent = r.error ? 'History unavailable ('+r.error+') — building candles from live ticks' : `${f0.format(CHART.bars.length)} bars · live`;
+}
+/* every tick updates the forming candle immediately (painted on the next frame) */
+function chartTick(t){
+  if(!t.ltp) return;
+  const ms = t.ts && Math.abs(t.ts-t.rx)<120000 ? t.ts : t.rx;
+  const sec=Math.floor(ms/1000)+IST, b=CHART.bars, last=b[b.length-1], S_=CHART.secs;
+  // only real trading-session ticks make candles (Angel re-sends the close as a "tick" after hours)
+  const mod=sec%86400, dow=new Date(sec*1000).getUTCDay(), mcx=META[CHART.k]?.exch===5;
+  if(dow===0||dow===6||mod<(mcx?32400:33300)||mod>=(mcx?86100:55800)) return;
+  let start;
+  if(S_>=86400) start=sec-(sec%86400);
+  else { const day=sec-(sec%86400), anchor=last&&last.time>=day?last.time:day+(META[CHART.k]?.exch===5?32400:33300); start=anchor+Math.floor((sec-anchor)/S_)*S_; }
+  const dv=t.vol!=null&&CHART.lastCum!=null?Math.max(0,t.vol-CHART.lastCum):0;
+  if(t.vol!=null) CHART.lastCum=t.vol;
+  if(last && start<last.time) return;
+  if(last && start===last.time){ last.high=Math.max(last.high,t.ltp); last.low=Math.min(last.low,t.ltp); last.close=t.ltp; last.volume=(last.volume||0)+dv; }
+  else b.push({time:start,open:t.ltp,high:t.ltp,low:t.ltp,close:t.ltp,volume:dv});
+  CHART.dirty=true;
+}
+function chartFlush(){
+  if(!CHART.dirty||!CHART.main||page!=='chart') return;
+  CHART.dirty=false;
+  if(isTick()){
+    const h=HIST[CHART.k]||[];
+    if(CHART.tickN>h.length || (CHART.ticks.length&&h.length&&CHART.ticks[0]!==h[0].ts)){ renderTicks(); return; }
+    for(let i=CHART.tickN;i<h.length;i++){ CHART.ticks.push(h[i].ts); CHART.main.update({time:CHART.tickBase+i,value:h[i].p}); }
+    CHART.tickN=h.length; legend(); return;
+  }
+  const b=CHART.bars, last=b[b.length-1]; if(!last) return;
+  const ty=CHART.type;
+  if(ty==='ha'){ const h=haOf(b); CHART.main.update(h[h.length-1]); }
+  else if(ty==='line'||ty==='area'||ty==='baseline') CHART.main.update({time:last.time,value:last.close});
+  else CHART.main.update(Object.assign({},last));
+  if(CHART.vol) CHART.vol.update(volPt(last));
+  if(Object.keys(CHART.lines).length){ const d=indData(); for(const k in CHART.lines){ const a=d[k]; if(a&&a.length) CHART.lines[k].update(a[a.length-1]); } }
+  if(!CHART.pcLine && prevClose()){ CHART.pcLine=CHART.main.createPriceLine({price:prevClose(),color:'rgba(133,151,180,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'prev close'}); }
+  legend();
+}
+function barAt(time){ const b=CHART.bars; let lo=0,hi=b.length-1; while(lo<=hi){ const m=(lo+hi)>>1; if(b[m].time===time) return b[m]; if(b[m].time<time) lo=m+1; else hi=m-1; } return null; }
+function legend(param){
+  const m=META[CHART.k]||{}, el=$('cLegend'); if(!CHART.k){ el.innerHTML=''; return; }
+  const name=(m.name&&m.opt?m.name:(m.symbol||CHART.k)).replace(/-EQ$/,'');
+  let h=`<span class="nm">${esc(name)}</span><span>${EX[m.exch]||''} · ${isTick()?'Tick':CHART.tf}</span><span class="live">LIVE</span>`;
+  const hover=param&&param.time!=null;
+  if(isTick()){
+    const v=hover?param.seriesData.get(CHART.main)?.value:(HIST[CHART.k]||[]).at(-1)?.p;
+    const ms=hover?CHART.ticks[param.time-CHART.tickBase]:(HIST[CHART.k]||[]).at(-1)?.ts;
+    if(v!=null) h+=`<span>LTP <b>${f2.format(v)}</b></span><span>${tm(ms)}</span><span>${f0.format(CHART.tickN)} ticks</span>`;
+  } else {
+    const x=hover?barAt(param.time):CHART.bars.at(-1);
+    if(x){ const ch=x.close-x.open, cls=sign(ch);
+      h+=`<span>O <b>${f2.format(x.open)}</b></span><span>H <b>${f2.format(x.high)}</b></span><span>L <b>${f2.format(x.low)}</b></span><span>C <b class="${cls}">${f2.format(x.close)}</b></span><span class="${cls}">${sgn(ch,v=>f2.format(v))} (${sgn(x.open?ch/x.open*100:0,v=>v.toFixed(2))}%)</span>${x.volume?`<span>Vol <b>${cmp(x.volume)}</b></span>`:''}`; }
+    for(const k in CHART.lines){ if(k==='bbM'||k==='bbL') continue; const v=hover?param.seriesData.get(CHART.lines[k])?.value:null;
+      h+=`<span><i class="ikey" style="background:${IND_COL[k]}"></i>${{ema9:'EMA9',ema21:'EMA21',sma50:'SMA50',vwap:'VWAP',bbU:'BB'}[k]}${v!=null?' <b>'+f2.format(v)+'</b>':''}</span>`; }
+  }
+  el.innerHTML=h;
+}
+/* chart symbol search */
+(function(){
+  const q=$('chQ'), R2=$('chRes'); let t2, res=[];
+  q.addEventListener('input',()=>{ clearTimeout(t2); t2=setTimeout(async()=>{ const v=q.value.trim(); if(!v){ R2.classList.remove('show'); return; }
+    const r=await fetch('/api/search?q='+encodeURIComponent(v)).then(r=>r.json()).catch(()=>({results:[]})); if(q.value.trim()!==v) return; res=r.results;
+    R2.innerHTML=res.length?res.map((s,i)=>`<div class="res" data-i="${i}"><div style="min-width:0"><div class="s">${esc(s.symbol)}</div><div class="nm">${esc(s.name)}${s.expiry?' · '+esc(s.expiry):''}</div></div><span class="tag">${s.seg}</span></div>`).join(''):'<div class="res dim">No matches</div>';
+    R2.classList.add('show'); },100); });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter'&&res[0]) pick(res[0]); if(e.key==='Escape'){ R2.classList.remove('show'); q.blur(); } });
+  R2.addEventListener('click',e=>{ const d=e.target.closest('.res'); if(d&&d.dataset.i) pick(res[+d.dataset.i]); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('#p-chart .search')) R2.classList.remove('show'); });
+  function pick(s){ const k=s.exch+':'+s.token; META[k]=Object.assign(META[k]||{},{symbol:s.symbol,exch:s.exch,name:s.name}); q.value=''; R2.classList.remove('show'); select(k); }
+})();
 
 /* =================== AI analyst =================== */
 const AI={init:false,providers:[],busy:false,timer:null};

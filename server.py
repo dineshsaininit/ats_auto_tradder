@@ -258,6 +258,7 @@ def login():
     res = api.generateSession(CLIENT_CODE, PIN, totp)
     if not res or not res.get("status"):
         raise RuntimeError(f"Login failed: {(res or {}).get('message', res)}")
+    S.api = api
     return res["data"]["jwtToken"], api.getfeedToken()
 
 
@@ -472,6 +473,63 @@ async def index():
     return FileResponse(BASE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+# --------------------------------------------------------------------------- historical candles
+EXCH_STR = {1: "NSE", 2: "NFO", 3: "BSE", 4: "BFO", 5: "MCX", 7: "NCDEX", 13: "CDS"}
+# timeframe -> (Angel interval, seconds per bar, days of history; within Angel's per-request limits)
+TF = {"1m": ("ONE_MINUTE", 60, 5), "3m": ("THREE_MINUTE", 180, 12), "5m": ("FIVE_MINUTE", 300, 20),
+      "10m": ("TEN_MINUTE", 600, 30), "15m": ("FIFTEEN_MINUTE", 900, 45), "30m": ("THIRTY_MINUTE", 1800, 90),
+      "1h": ("ONE_HOUR", 3600, 180), "1D": ("ONE_DAY", 86400, 1500)}
+_candle_lock = threading.Lock()
+_candle_last = [0.0]
+_candle_cache = {}
+
+
+def fetch_candles(k, tf):
+    from datetime import timedelta
+    interval, secs, days = TF[tf]
+    hit = _candle_cache.get((k, tf))
+    if hit and time.time() - hit[0] < 20:
+        return hit[1]
+    api = getattr(S, "api", None)
+    if api is None:
+        raise RuntimeError("Not logged in to Angel One yet")
+    exch, token = split_key(k)
+    now = datetime.now()
+    params = {"exchange": EXCH_STR.get(exch, "NSE"), "symboltoken": token, "interval": interval,
+              "fromdate": (now - timedelta(days=days)).strftime("%Y-%m-%d 09:00"),
+              "todate": now.strftime("%Y-%m-%d %H:%M")}
+    with _candle_lock:                       # Angel allows ~3 historical calls/sec
+        wait = 0.35 - (time.time() - _candle_last[0])
+        if wait > 0:
+            time.sleep(wait)
+        res = api.getCandleData(params)
+        _candle_last[0] = time.time()
+    if not res or not res.get("status"):
+        raise RuntimeError((res or {}).get("message") or "candle request failed")
+    bars = []
+    for ts, o, h, l, c, v in res.get("data") or []:
+        t = int(datetime.fromisoformat(ts).timestamp())   # exchange time with +05:30 offset -> UTC epoch
+        bars.append([t, o, h, l, c, v])
+    _candle_cache[(k, tf)] = (time.time(), bars)
+    return bars
+
+
+@app.get("/api/candles")
+async def api_candles(k: str, tf: str = "5m"):
+    if tf not in TF or ":" not in k:
+        return JSONResponse({"error": "bad request"}, status_code=400)
+    try:
+        bars = await asyncio.to_thread(fetch_candles, k, tf)
+    except Exception as e:
+        return JSONResponse({"error": str(e), "bars": []}, status_code=502)
+    return {"k": k, "tf": tf, "secs": TF[tf][1], "bars": bars}
+
+
+@app.get("/api/ping")
+async def api_ping():
+    return {"app": "aasiom-portal", "feed": S.status.get("feed")}
+
+
 @app.get("/api/search")
 async def api_search(q: str = ""):
     return JSONResponse({"status": S.scrip_status, "results": await asyncio.to_thread(search, q)})
@@ -640,6 +698,32 @@ async def ws_endpoint(ws: WebSocket):
         await asyncio.to_thread(sync_subscriptions)
 
 
+def _port_free(port):
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sk:
+        return sk.connect_ex(("127.0.0.1", port)) != 0
+
+
+def _already_running(port):
+    try:
+        return requests.get(f"http://127.0.0.1:{port}/api/ping", timeout=2).json().get("app") == "aasiom-portal"
+    except Exception:
+        return False
+
+
 if __name__ == "__main__":
-    print(f"\n  Aasiom Live Market Portal ->  http://localhost:{PORT}\n", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning", ws_ping_interval=20)
+    import sys
+    import webbrowser
+    port = PORT
+    if not _port_free(port):
+        if _already_running(port):
+            print(f"\n  Portal is already running ->  http://localhost:{port}  (opening browser)\n", flush=True)
+            webbrowser.open(f"http://localhost:{port}")
+            sys.exit(0)
+        while not _port_free(port):          # some other program owns the port: use the next free one
+            port += 1
+        print(f"  Port {PORT} is used by another program, using {port} instead.", flush=True)
+    print(f"\n  Aasiom Live Market Portal ->  http://localhost:{port}\n", flush=True)
+    if "--open" in sys.argv:
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{port}")).start()
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", ws_ping_interval=20)
