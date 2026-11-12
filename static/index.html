@@ -181,6 +181,26 @@ canvas{display:block;width:100%;height:150px}
 .clegend .live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:pulse 1.6s infinite}
 .ikey{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 
+/* ---------- Pine editor ---------- */
+.pinebar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pinebar>b{font:700 10.5px Montserrat;letter-spacing:.14em;color:var(--dim)}
+.pchip{display:inline-flex;align-items:center;gap:4px;padding:3px 3px 3px 10px;border-radius:7px;background:var(--brandbg);color:var(--brand2);font-size:12px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(24,214,198,.3)}
+.pchip.bad{background:var(--downbg);color:#ffb3c0;box-shadow:inset 0 0 0 1px rgba(255,79,109,.4)}
+.pchip button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 5px;opacity:.65}
+.pchip button:hover{opacity:1}
+.pine{display:grid;grid-template-columns:200px minmax(0,1fr);border-top:1px solid var(--line)}
+.pine[hidden]{display:none}
+.pine-side{border-right:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:2px}
+.pitem{padding:6px 9px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem:hover{background:var(--raise);color:var(--text)} .pitem.on{background:var(--brandbg);color:var(--brand2)}
+.pine-main{display:flex;flex-direction:column;min-width:0}
+.pine-top{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pine-top .go{padding:7px 14px;font-size:12.5px}
+#pCode{flex:1;min-height:300px;resize:vertical;border:0;border-radius:0;background:#070d17;color:#d6e2f5;font:13px/1.6 var(--mono);padding:12px 14px;tab-size:4;white-space:pre;overflow:auto;outline:none}
+.ok{color:var(--up);font-size:12.5px}
+#pMsg{font-size:12.5px}
+@media (max-width:640px){.pine{grid-template-columns:1fr}.pine-side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}}
+
 /* ---------- AI analyst ---------- */
 .ai-tool{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;padding:14px}
 .fld{display:flex;flex-direction:column;gap:5px}
@@ -319,6 +339,15 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
         <span id="cStatus" class="dim" style="margin-left:auto;font-size:12px"></span>
       </div>
       <div style="position:relative"><div id="lwc"></div><div class="clegend" id="cLegend"></div></div>
+      <div class="pinebar"><b>PINE</b><span id="pChips" style="display:flex;gap:6px;flex-wrap:wrap"></span><button class="btn" id="pBtn" style="margin-left:auto">{ } Pine Editor</button></div>
+      <div class="pine" id="pEd" hidden>
+        <div class="pine-side"><div id="pList"></div><button class="btn" id="pNew" style="margin-top:6px">＋ New script</button></div>
+        <div class="pine-main">
+          <div class="pine-top"><input id="pName" style="width:200px" placeholder="Script name"><button class="go" id="pRun" title="Ctrl+Enter">▶ Add to chart</button><button class="btn" id="pSave" title="Ctrl+S">Save</button><button class="btn" id="pDel">Delete</button><span id="pMsg" class="dim"></span>
+            <span class="dim" style="margin-left:auto;font-size:11.5px">Pine v5 subset · ta.* · plot · hline · plotshape · barcolor · var · if</span></div>
+          <textarea id="pCode" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+      </div>
     </section>
 
     <!-- AI ANALYST -->
@@ -387,6 +416,8 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 </main>
 
 <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+<script src="/static/pine.js"></script>
+<script src="/static/pine_examples.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -493,7 +524,7 @@ function show(p){
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.p); };
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PAGES.includes(h)&&h!==page) show(h); });
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
   if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai');
   else if(e.key==='/'){ e.preventDefault(); show('watch'); $('q').focus(); }
 });
@@ -866,6 +897,7 @@ function frame(now){
   if(detailDirty){ renderDetail(); detailDirty=false; }
   if(tapeQ.length) flushTape();
   chartFlush();
+  if(PINE.pending && page==='chart' && now-PINE.last>300){ PINE.pending=false; pineApply(false); }
   requestAnimationFrame(frame);
 }
 
@@ -971,11 +1003,13 @@ function renderAll(fit){
   CHART.main.setData(mainData());
   if(CHART.vol) CHART.vol.setData(CHART.bars.map(volPt));
   const d=indData(); for(const k in CHART.lines) CHART.lines[k].setData(d[k]||[]);
+  pineApply(true);
   if(fit){ const n=CHART.bars.length; if(n) CHART.chart.timeScale().setVisibleLogicalRange({from:Math.max(0,n-160),to:n+8}); }
   legend();
 }
 function renderTicks(){
   const h=HIST[CHART.k]||[];
+  pineApply(true);
   CHART.ticks=h.map(p=>p.ts); CHART.tickN=h.length;
   CHART.main.setData(h.map((p,i)=>({time:CHART.tickBase+i,value:p.p})));
   CHART.chart.timeScale().scrollToRealTime(); legend();
@@ -1028,6 +1062,7 @@ function chartFlush(){
   else if(ty==='line'||ty==='area'||ty==='baseline') CHART.main.update({time:last.time,value:last.close});
   else CHART.main.update(Object.assign({},last));
   if(CHART.vol) CHART.vol.update(volPt(last));
+  PINE.pending=true;
   if(Object.keys(CHART.lines).length){ const d=indData(); for(const k in CHART.lines){ const a=d[k]; if(a&&a.length) CHART.lines[k].update(a[a.length-1]); } }
   if(!CHART.pcLine && prevClose()){ CHART.pcLine=CHART.main.createPriceLine({price:prevClose(),color:'rgba(133,151,180,.5)',lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'prev close'}); }
   legend();
@@ -1051,6 +1086,106 @@ function legend(param){
   }
   el.innerHTML=h;
 }
+/* =================== Pine Script on the chart =================== */
+const PINE={user:store.get('pineUser',{}),active:store.get('pineActive',['Supertrend']),built:{},prog:{},err:{},sig:'',last:0,pending:false,open:false,cur:null};
+const pineSrc=n=>PINE.user[n]!=null?PINE.user[n]:PINE_EXAMPLES[n];
+const pineAll=()=>[...new Set([...Object.keys(PINE_EXAMPLES),...Object.keys(PINE.user)])];
+function pineClear(){ for(const n in PINE.built) PINE.built[n].series.forEach(sr=>{ try{ CHART.chart.removeSeries(sr); }catch{} }); PINE.built={}; PINE.sig=''; }
+/* re-runs every active script over all bars; full=true rebuilds the series, otherwise just refreshes data */
+function pineApply(full){
+  if(!CHART.chart||!CHART.main) return;
+  PINE.last=performance.now();
+  if(isTick()||!CHART.bars.length){ pineClear(); CHART.main.setMarkers([]); pineChips(); return; }
+  const results=[];
+  for(const name of PINE.active){
+    const src=pineSrc(name); if(src==null) continue;
+    try{
+      if(!PINE.prog[name]||PINE.prog[name].src!==src) PINE.prog[name]={src,p:Pine.compile(src)};
+      results.push({name,out:Pine.run(PINE.prog[name].p,CHART.bars,{tzShift:IST})}); delete PINE.err[name];
+    }catch(e){ PINE.err[name]=e.message; }
+  }
+  const M=results.filter(r=>!r.out.meta.overlay).length;
+  CHART.chart.priceScale('right').applyOptions({scaleMargins:M?{top:.06,bottom:.33}:{top:.1,bottom:.22}});
+  if(CHART.vol) CHART.chart.priceScale('vol').applyOptions({scaleMargins:M?{top:.55,bottom:.33}:{top:.82,bottom:0}});
+  const sig=results.map(r=>`${r.name}:${r.out.plots.map(p=>p.style).join(',')}:${r.out.hlines.length}:${r.out.meta.overlay}`).join('|');
+  if(full||sig!==PINE.sig){
+    pineClear(); PINE.sig=sig; let pj=0;
+    for(const r of results){
+      const ov=r.out.meta.overlay, sid=ov?'right':'pine'+pj, b={series:[],plots:[],hl:[]};
+      r.out.plots.forEach(pl=>{
+        const col=pl.colors.find(c=>c)||'#2962FF';
+        const o={priceScaleId:sid,priceLineVisible:false,lastValueVisible:!ov,title:ov?'':pl.title,priceFormat:{type:'price',precision:2,minMove:.01},color:col};
+        const sr = pl.style==='hist' ? CHART.chart.addHistogramSeries(o)
+          : CHART.chart.addLineSeries(Object.assign(o,{lineWidth:Math.max(1,Math.min(4,+pl.lw||1)),lineType:pl.style==='step'?1:0,lineVisible:pl.style!=='circles',pointMarkersVisible:pl.style==='circles',crosshairMarkerVisible:false}));
+        b.series.push(sr); b.plots.push(sr);
+      });
+      r.out.hlines.forEach(h=>{ const sr=CHART.chart.addLineSeries({priceScaleId:sid,color:h.color||'#787B86',lineWidth:1,lineStyle:h.style===0?0:h.style===1?1:2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}); b.series.push(sr); b.hl.push(sr); });
+      if(!ov){ const h=.33/M, top=.67+h*pj; CHART.chart.priceScale(sid).applyOptions({scaleMargins:{top:top+.015,bottom:Math.max(0,1-top-h)+.005}}); pj++; }
+      PINE.built[r.name]=b;
+    }
+  }
+  const bars=CHART.bars, markers=[]; let bc=null;
+  for(const r of results){
+    const b=PINE.built[r.name]; if(!b) continue;
+    r.out.plots.forEach((pl,j)=>{
+      if(pl.style==='hist'){ b.plots[j].setData(bars.map((x,i)=>{ const v=pl.values[i]; if(v==null||isNaN(v)) return {time:x.time}; const c=pl.colors[i]; return c?{time:x.time,value:v,color:c}:{time:x.time,value:v}; })); return; }
+      // Lightweight Charts joins lines across gaps, so na points (and the first point after a gap) are drawn transparent
+      const def=pl.colors.find(c=>c)||'#2962FF', T0='rgba(0,0,0,0)'; let lastV=null, gap=false;
+      b.plots[j].setData(bars.map((x,i)=>{ const v=pl.values[i];
+        if(v==null||isNaN(v)){ gap=true; return lastV==null?{time:x.time}:{time:x.time,value:lastV,color:T0}; }
+        const pt={time:x.time,value:v,color:gap&&lastV!=null?T0:(pl.colors[i]||def)}; gap=false; lastV=v; return pt; }));
+    });
+    r.out.hlines.forEach((h,j)=>b.hl[j].setData([{time:bars[0].time,value:h.price},{time:bars[bars.length-1].time,value:h.price}]));
+    r.out.shapes.forEach(sh=>{ const x=bars[sh.i]; if(x) markers.push({time:x.time,position:sh.pos||'aboveBar',color:sh.color||'#2962FF',shape:sh.shape||'circle',text:sh.text||''}); });
+    if(r.out.barcolors.some(Boolean)) bc=r.out.barcolors;
+  }
+  markers.sort((a,b)=>a.time-b.time); CHART.main.setMarkers(markers);
+  if(bc && ['candle','hollow','bar'].includes(CHART.type)) CHART.main.setData(bars.map((x,i)=>bc[i]?Object.assign({},x,{color:bc[i],wickColor:bc[i],borderColor:bc[i]}):x));
+  pineChips();
+}
+function pineChips(){
+  $('pChips').innerHTML=PINE.active.map(n=>`<span class="pchip${PINE.err[n]?' bad':''}" data-n="${esc(n)}" title="${esc(PINE.err[n]||'Click to edit')}">${PINE.err[n]?'⚠ ':''}${esc(n)}<button data-x="${esc(n)}" title="Remove from chart">×</button></span>`).join('')
+    || '<span class="dim" style="font-size:12px">No scripts on the chart — open the editor to add one</span>';
+}
+$('pChips').onclick=e=>{ const x=e.target.dataset.x; if(x){ PINE.active=PINE.active.filter(n=>n!==x); store.set('pineActive',PINE.active); pineApply(true); pineList(); return; }
+  const c=e.target.closest('.pchip'); if(c){ pineOpen(true); pineEdit(c.dataset.n); } };
+function pineOpen(v){ PINE.open=v==null?!PINE.open:v; $('pEd').hidden=!PINE.open; $('pBtn').classList.toggle('pri',PINE.open); if(PINE.open&&!PINE.cur) pineEdit(PINE.active[0]||'Supertrend'); }
+function pineList(){ $('pList').innerHTML=pineAll().map(n=>`<div class="pitem${n===PINE.cur?' on':''}" data-n="${esc(n)}">${PINE.active.includes(n)?'<i class="ikey" style="background:var(--brand)"></i>':''}${esc(n)}${PINE_EXAMPLES[n]&&PINE.user[n]==null?' <small class="dim">example</small>':''}</div>`).join(''); }
+function pineMsg(t,cls){ $('pMsg').textContent=t; $('pMsg').className=cls||'dim'; }
+function pineEdit(n){ PINE.cur=n; $('pName').value=n; $('pCode').value=pineSrc(n)||''; PINE.err[n]?pineMsg('⚠ '+PINE.err[n],'err'):pineMsg(''); pineList(); }
+$('pList').onclick=e=>{ const d=e.target.closest('.pitem'); if(d) pineEdit(d.dataset.n); };
+$('pBtn').onclick=()=>pineOpen();
+$('pNew').onclick=()=>{ let n='My script',k=1; while(pineSrc(n)!=null) n='My script '+(++k);
+  PINE.user[n]=`//@version=5\nindicator("${n}", overlay=true)\nlen = input.int(20, "Length")\nplot(ta.sma(close, len), "SMA", color=color.orange, linewidth=2)\n`; store.set('pineUser',PINE.user); pineEdit(n); };
+function pineSave(){
+  const name=$('pName').value.trim()||'My script', code=$('pCode').value;
+  try{ Pine.compile(code); }catch(e){ pineMsg('⚠ '+e.message,'err'); return null; }
+  if(PINE.cur && name!==PINE.cur && PINE.user[PINE.cur]!=null && !PINE_EXAMPLES[PINE.cur]){ delete PINE.user[PINE.cur]; PINE.active=PINE.active.map(a=>a===PINE.cur?name:a); store.set('pineActive',PINE.active); }
+  PINE.user[name]=code; store.set('pineUser',PINE.user); PINE.cur=name; pineList(); return name;
+}
+function pineRun(){
+  const n=pineSave(); if(!n) return;
+  if(!PINE.active.includes(n)) PINE.active.push(n); store.set('pineActive',PINE.active);
+  pineApply(true); pineList();
+  PINE.err[n]?pineMsg('⚠ '+PINE.err[n],'err'):pineMsg(`✓ running — recalculates on every live tick`,'ok');
+}
+$('pRun').onclick=pineRun;
+$('pSave').onclick=()=>{ const n=pineSave(); if(n){ pineMsg('Saved','ok'); if(PINE.active.includes(n)) pineApply(true); } };
+$('pDel').onclick=()=>{
+  const n=PINE.cur; if(!n) return;
+  if(PINE.user[n]==null){ pineMsg('Built-in example — edit it and save under a new name instead'); return; }
+  if(!confirm(PINE_EXAMPLES[n]?`Revert "${n}" to the original example?`:`Delete "${n}"?`)) return;
+  delete PINE.user[n]; store.set('pineUser',PINE.user);
+  if(!PINE_EXAMPLES[n]){ PINE.active=PINE.active.filter(a=>a!==n); store.set('pineActive',PINE.active); }
+  pineApply(true); pineEdit(PINE_EXAMPLES[n]?n:pineAll()[0]);
+};
+$('pCode').addEventListener('keydown',e=>{
+  if(e.key==='Tab'){ e.preventDefault(); const t=e.target; t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end'); }
+  else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){ e.preventDefault(); pineRun(); }
+  else if((e.ctrlKey||e.metaKey)&&(e.key==='s'||e.key==='S')){ e.preventDefault(); $('pSave').click(); }
+});
+pineChips();
+
 /* chart symbol search */
 (function(){
   const q=$('chQ'), R2=$('chRes'); let t2, res=[];
