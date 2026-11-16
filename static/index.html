@@ -201,6 +201,48 @@ canvas{display:block;width:100%;height:150px}
 #pMsg{font-size:12.5px}
 @media (max-width:640px){.pine{grid-template-columns:1fr}.pine-side{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}}
 
+/* ---------- news ---------- */
+.nbadge{background:var(--down);color:#fff;font:700 10px Inter;border-radius:99px;padding:1px 6px;margin-left:2px}
+.nticker{display:flex;align-items:center;margin:10px 18px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden;height:34px}
+.nticker .nl{flex:none;display:flex;align-items:center;gap:7px;padding:0 12px;height:100%;background:var(--panel2);border-right:1px solid var(--line);font:700 10.5px Montserrat;letter-spacing:.14em;color:var(--brand2);cursor:pointer}
+.nticker .nl i{width:7px;height:7px;border-radius:50%;background:var(--down);animation:pulse 1.6s infinite}
+.ntrack{flex:1;overflow:hidden;position:relative;height:100%;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.nmove{display:inline-flex;gap:34px;white-space:nowrap;height:100%;align-items:center;padding-left:100%;animation:nscroll var(--dur,120s) linear infinite}
+.nticker:hover .nmove{animation-play-state:paused}
+@keyframes nscroll{to{transform:translateX(-100%)}}
+.nmove a{color:var(--text);text-decoration:none;font-size:12.5px;display:inline-flex;align-items:center;gap:7px}
+.nmove a:hover{color:var(--brand2);text-decoration:underline}
+.nmove a small{color:var(--dim);font:500 11px var(--mono)}
+.sdot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--dim)}
+.sdot.positive{background:var(--up)} .sdot.negative{background:var(--down)} .sdot.neutral{background:var(--muted)}
+.nfilters{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.nfilters .seg button span{font:500 10.5px var(--mono);color:var(--dim);margin-left:4px}
+#nList{display:flex;flex-direction:column}
+.nitem{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;border-left:3px solid transparent}
+.nitem.positive{border-left-color:var(--up)} .nitem.negative{border-left-color:var(--down)}
+.nitem:hover{background:rgba(255,255,255,.015)}
+.nmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.nsrc{font:600 10.5px Inter;padding:2px 7px;border-radius:5px;background:var(--raise);color:var(--muted)}
+.nsrc.sebi{background:rgba(245,185,66,.14);color:var(--warn)} .nsrc.corporate{background:rgba(96,165,250,.14);color:#93c5fd}
+.nsrc.markets,.nsrc.stocks{background:var(--brandbg);color:var(--brand)}
+.sent{font:700 10.5px Inter;padding:2px 8px;border-radius:5px;letter-spacing:.04em}
+.sent.positive{background:var(--upbg);color:var(--up)} .sent.negative{background:var(--downbg);color:var(--down)} .sent.neutral{background:rgba(133,151,180,.14);color:var(--muted)}
+.ntitle{color:var(--text);font-weight:600;font-size:14px;text-decoration:none;line-height:1.4}
+.ntitle:hover{color:var(--brand2);text-decoration:underline}
+.nsum{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.nwhy{font-size:12.5px;color:#cfd9ea;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.nwhy b{color:var(--brand2)}
+.nstocks{display:flex;gap:6px;flex-wrap:wrap}
+.qchip{display:inline-flex;gap:6px;align-items:baseline;font:600 11.5px var(--mono);padding:3px 8px;border-radius:6px;background:var(--raise);border:1px solid var(--line2);cursor:pointer;color:var(--text)}
+.qchip:hover{border-color:var(--brand)}
+.qchip small{font:500 11px var(--mono)}
+.npop{position:fixed;z-index:60;width:380px;max-width:calc(100vw - 24px);background:var(--panel2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55);padding:10px 12px;display:none;pointer-events:none}
+.npop.show{display:block}
+.npop h5{margin:0 0 6px;font:700 10.5px Montserrat;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.npop div.r{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.4}
+.npop div.r small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.npop .sdot{margin-top:5px}
+
 /* ---------- AI analyst ---------- */
 .ai-tool{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;padding:14px}
 .fld{display:flex;flex-direction:column;gap:5px}
@@ -270,6 +312,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
     <button data-p="fut">Futures <kbd>3</kbd></button>
     <button data-p="chart">Charts <kbd>4</kbd></button>
     <button data-p="ai">✦ AI Analyst <kbd>5</kbd></button>
+    <button data-p="news">News <span class="nbadge" id="nBadge" hidden></span><kbd>6</kbd></button>
   </nav>
   <div class="hstats">
     <div class="hs opt"><b class="num" id="tps">0</b><span>Ticks / sec</span></div>
@@ -281,6 +324,8 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 </header>
 <div class="banner" id="banner"></div>
 <div class="strip" id="strip"></div>
+<div class="nticker" id="nTicker" hidden><div class="nl" title="Open News">LIVE NEWS <i></i></div><div class="ntrack"><div class="nmove" id="nMove"></div></div></div>
+<div class="npop" id="nPop"></div>
 
 <main id="main">
   <div>
@@ -324,6 +369,17 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
         </table>
         <div class="empty" id="cEmpty">Loading F&amp;O instruments…</div>
       </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="page card" id="p-news">
+      <div class="card-h"><h2>Market News</h2><span class="dim" id="nStat" style="font-size:12px">loading…</span>
+        <div class="search" style="max-width:300px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nQ" placeholder="Search news or symbol…" autocomplete="off"></div></div>
+      <div class="nfilters">
+        <div class="seg" id="nF"></div>
+        <span class="dim" style="font-size:11.5px;margin-left:auto">AI impact by Groq / Gemini · sources: Economic Times, Business Standard, Livemint, SEBI (Google News), NSE filings · refreshed every minute</span>
+      </div>
+      <div id="nList"><div class="empty">Loading the latest news…</div></div>
     </section>
 
     <!-- CHARTS -->
@@ -464,6 +520,8 @@ function handle(m){
     case 'snapshot': setWatchlist(m.watchlist); m.ticks.forEach(onTick); setStatus(m.status); break;
     case 'watchlist': setWatchlist(m.watchlist); break;
     case 'status': setStatus(m); break;
+    case 'news': addNews(m.items); break;
+    case 'news_ai': m.items.forEach(x=>{ const it=NEWS.byId[x.id]; if(it){ it.ai=x.ai; if(x.keys) it.keys=x.keys; } }); newsDirty(); break;
     case 'stats': $('tps').textContent=f0.format(m.tps); $('subs').textContent=m.subs; break;
   }
 }
@@ -478,6 +536,7 @@ function sendView(){
     FUTK.forEach(k=>s.add(k));
     if(sel) s.add(sel);
     if(CHART.k) s.add(CHART.k);
+    if(page==='news') NEWS.viewKeys.forEach(k=>s.add(k));
     const keys=[...s].sort(), j=keys.join(',');
     if(j!==lastView){ lastView=j; send({action:'view',keys}); }
   },15);
@@ -512,7 +571,7 @@ function setStatus(s){
 }
 
 /* =================== pages / nav =================== */
-const PAGES=['watch','chain','fut','chart','ai'];
+const PAGES=['watch','chain','fut','chart','ai','news'];
 function show(p){
   page=p; $('main').classList.toggle('nodetail',p==='ai'); if(p==='ai') aiInit(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
@@ -520,12 +579,14 @@ function show(p){
   store.set('page',p);
   if(p==='chain' && CH.built) requestAnimationFrame(scrollAtm);
   if(p==='chart') requestAnimationFrame(chartOpen);
+  if(p==='news'){ NEWS.unseen=0; $('nBadge').hidden=true; renderNews(); }
+  $('main').classList.toggle('nodetail',p==='ai'||p==='news');
 }
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.p); };
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PAGES.includes(h)&&h!==page) show(h); });
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
-  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai');
+  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai'); else if(e.key==='6') show('news');
   else if(e.key==='/'){ e.preventDefault(); show('watch'); $('q').focus(); }
 });
 
@@ -1199,6 +1260,93 @@ pineChips();
   function pick(s){ const k=s.exch+':'+s.token; META[k]=Object.assign(META[k]||{},{symbol:s.symbol,exch:s.exch,name:s.name}); q.value=''; R2.classList.remove('show'); select(k); }
 })();
 
+/* =================== news =================== */
+const NEWS={items:[],byId:{},filter:store.get('newsF','all'),q:'',unseen:0,viewKeys:[],status:null,t:null};
+const NF=[['all','All'],['markets','Markets'],['sebi','SEBI'],['corporate','NSE filings'],['mine','My watchlist'],['positive','▲ Positive'],['negative','▼ Negative'],['high','High impact']];
+const ago=ts=>{ const s=Math.max(0,Date.now()/1000-ts); return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'; };
+const ndt=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+const nsyms=it=>[...new Set([...(it.symbols||[]),...((it.ai&&it.ai.stocks)||[]),...(it.indices||[])])];
+function wlNames(){ return new Set(WL.map(w=>(w.name||w.symbol||'').replace(/-EQ$/,'').toUpperCase())); }
+function newsMatch(it){
+  const f=NEWS.filter, a=it.ai||{};
+  if(f==='markets'&&!(it.cat==='markets'||it.cat==='stocks')) return false;
+  if((f==='sebi'||f==='corporate')&&it.cat!==f) return false;
+  if(f==='mine'){ const w=wlNames(); if(!nsyms(it).some(x=>w.has(x))) return false; }
+  if((f==='positive'||f==='negative')&&a.sentiment!==f) return false;
+  if(f==='high'&&a.impact!=='high') return false;
+  if(NEWS.q){ const q=NEWS.q.toLowerCase(); if(!(it.title.toLowerCase().includes(q)||nsyms(it).some(x=>x.toLowerCase()===q)||(it.summary||'').toLowerCase().includes(q))) return false; }
+  return true;
+}
+async function loadNews(){
+  const r=await fetch('/api/news').then(r=>r.json()).catch(()=>null);
+  if(!r){ setTimeout(loadNews,5000); return; }
+  NEWS.items=r.items; NEWS.byId=Object.fromEntries(r.items.map(i=>[i.id,i])); NEWS.status=r.status;
+  newsDirty(); if(!r.items.length) setTimeout(loadNews,4000);
+}
+function addNews(items){
+  let n=0;
+  for(const it of items){ if(NEWS.byId[it.id]) continue; NEWS.byId[it.id]=it; NEWS.items.push(it); n++; }
+  NEWS.items.sort((a,b)=>b.ts-a.ts); if(NEWS.items.length>600) NEWS.items.length=600;
+  if(n&&page!=='news'){ NEWS.unseen+=n; $('nBadge').textContent=NEWS.unseen>99?'99+':NEWS.unseen; $('nBadge').hidden=false; }
+  newsDirty();
+}
+function newsDirty(){ clearTimeout(NEWS.t); NEWS.t=setTimeout(()=>{ renderTicker(); if(page==='news') renderNews(); },150); }
+function qchip(sym,k){ const t=T[k]; const ch=t&&t.c?(t.ltp-t.c)/t.c*100:null;
+  return `<span class="qchip" data-k="${k||''}" data-sym="${esc(sym)}">${esc(sym)}${k?` <small class="${sign(ch)}" data-qk="${k}">${ch==null?'…':sgn(ch,v=>v.toFixed(2))+'%'}</small>`:''}</span>`; }
+function renderNews(){
+  const counts={}; NF.forEach(([f])=>{ const keep=NEWS.filter; NEWS.filter=f; const q=NEWS.q; NEWS.q=''; counts[f]=NEWS.items.filter(newsMatch).length; NEWS.filter=keep; NEWS.q=q; });
+  $('nF').innerHTML=NF.map(([f,l])=>`<button data-v="${f}" class="${f===NEWS.filter?'on':''}">${l}<span>${counts[f]}</span></button>`).join('');
+  const list=NEWS.items.filter(newsMatch).slice(0,150), keys=new Set();
+  $('nList').innerHTML=list.length?list.map(it=>{
+    const a=it.ai, ks=it.keys||{};
+    nsyms(it).forEach(sy=>{ if(ks[sy]&&keys.size<150) keys.add(ks[sy]); });
+    return `<article class="nitem ${a?a.sentiment:''}">
+      <div class="nmeta"><span class="nsrc ${it.cat}">${esc(it.source)}</span><span>${ago(it.ts)}</span><span class="dim">${ndt.format(new Date(it.ts*1000))}</span>
+        ${a?`<span class="sent ${a.sentiment}">${a.sentiment==='positive'?'▲':a.sentiment==='negative'?'▼':'◆'} ${a.sentiment.toUpperCase()}</span><span class="dim">${a.impact} impact</span>${a.sectors&&a.sectors.length?`<span class="dim">· ${a.sectors.map(esc).join(', ')}</span>`:''}`:'<span class="dim"><span class="spin" style="width:10px;height:10px;border-width:2px"></span> AI analysing…</span>'}</div>
+      <a class="ntitle" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>
+      ${it.summary&&it.summary!==it.title?`<p class="nsum">${esc(it.summary)}</p>`:''}
+      ${a&&a.why?`<div class="nwhy"><b>✦ Impact:</b> ${esc(a.why)}</div>`:''}
+      ${nsyms(it).length?`<div class="nstocks">${nsyms(it).map(sy=>qchip(sy,ks[sy])).join('')}</div>`:''}
+    </article>`; }).join('') : '<div class="empty">No news matches this filter.</div>';
+  const kv=[...keys].sort();
+  if(kv.join()!==NEWS.viewKeys.join()){ NEWS.viewKeys=kv; sendView(); }
+  const st=NEWS.status; $('nStat').textContent=`${NEWS.items.length} items · ${NEWS.items[0]?'latest '+ago(NEWS.items[0].ts):''}${st&&st.ai?' · AI '+st.ai:''}`;
+}
+$('nF').onclick=e=>{ const b=e.target.closest('button'); if(b){ NEWS.filter=b.dataset.v; store.set('newsF',NEWS.filter); renderNews(); } };
+$('nQ').addEventListener('input',()=>{ NEWS.q=$('nQ').value.trim(); renderNews(); });
+$('nList').addEventListener('click',e=>{ const c=e.target.closest('.qchip'); if(!c) return; if(c.dataset.k){ META[c.dataset.k]=META[c.dataset.k]||{symbol:c.dataset.sym,exch:+c.dataset.k.split(':')[0]}; select(c.dataset.k); show('chart'); } else { NEWS.q=c.dataset.sym; $('nQ').value=NEWS.q; renderNews(); } });
+setInterval(()=>{ if(page!=='news') return; document.querySelectorAll('#nList [data-qk]').forEach(el=>{ const t=T[el.dataset.qk]; if(t&&t.c){ const ch=(t.ltp-t.c)/t.c*100; el.textContent=sgn(ch,v=>v.toFixed(2))+'%'; el.className=sign(ch); } }); },500);
+setInterval(()=>{ if(page==='news') document.querySelectorAll('#nList .nmeta > span:nth-child(2)').forEach((el,i)=>{}); },60000);
+function renderTicker(){
+  const top=NEWS.items.filter(it=>it.cat!=='corporate'||(it.ai&&it.ai.impact!=='low')).slice(0,40);
+  if(!top.length) return;
+  $('nTicker').hidden=false;
+  $('nMove').innerHTML=top.map(it=>`<a href="${esc(it.link)}" target="_blank" rel="noopener noreferrer"><i class="sdot ${it.ai?it.ai.sentiment:''}"></i>${esc(it.title)} <small>${esc(it.source.replace(/^SEBI · /,'SEBI · '))} · ${ago(it.ts)}</small></a>`).join('');
+  $('nMove').style.setProperty('--dur',Math.max(60,top.length*7)+'s');
+}
+$('nTicker').querySelector('.nl').onclick=()=>show('news');
+/* hover a watchlist row or index card -> its latest news */
+function newsFor(k){
+  const m=META[k]||{}, sym=(m.symbol||'').replace(/-EQ$/,'').toUpperCase(), nm=(m.name||'').toUpperCase(), fno=m.fno||FNO_BY_SPOT[k];
+  return NEWS.items.filter(it=>{ const s=nsyms(it); return (sym&&s.includes(sym))||(nm&&s.includes(nm))||(fno&&s.includes(fno))||Object.values(it.keys||{}).includes(k); }).slice(0,5);
+}
+function newsPop(e,k){
+  const pop=$('nPop'), list=newsFor(k);
+  if(!list.length){ pop.classList.remove('show'); return; }
+  const m=META[k]||{};
+  pop.innerHTML=`<h5>Latest news · ${esc((m.symbol||'').replace(/-EQ$/,''))}</h5>`+list.map(it=>`<div class="r"><i class="sdot ${it.ai?it.ai.sentiment:''}"></i><div>${esc(it.title)}<small>${esc(it.source)} · ${ago(it.ts)}${it.ai&&it.ai.why?' — '+esc(it.ai.why):''}</small></div></div>`).join('');
+  const r=e.currentTarget.getBoundingClientRect(), x=Math.min(innerWidth-392,r.left+12), below=r.bottom+8+260<innerHeight;
+  pop.style.left=Math.max(12,x)+'px'; pop.style.top=(below?r.bottom+6:Math.max(12,r.top-pop.offsetHeight-6))+'px';
+  pop.classList.add('show');
+  if(!below) pop.style.top=Math.max(12,r.top-pop.offsetHeight-6)+'px';
+}
+function hoverNews(el,getKey){
+  el.addEventListener('mouseover',e=>{ const row=e.target.closest('[data-k]'); if(!row||row._nh) return; row._nh=1;
+    row.addEventListener('mouseenter',ev=>newsPop(ev,getKey(row))); row.addEventListener('mouseleave',()=>$('nPop').classList.remove('show'));
+    newsPop({currentTarget:row},getKey(row)); });
+}
+hoverNews($('wl'),row=>row.dataset.k); hoverNews($('strip'),row=>row.dataset.k);
+
 /* =================== AI analyst =================== */
 const AI={init:false,providers:[],busy:false,timer:null};
 async function aiInit(){
@@ -1307,7 +1455,7 @@ function modelCard(r){
 /* =================== boot =================== */
 setInterval(()=>{ $('clock').textContent=tf.format(new Date()); $('lag').textContent=lagAvg==null?'–':Math.round(lagAvg)+' ms'; },250);
 show(PAGES.includes(location.hash.slice(1))?location.hash.slice(1):store.get('page','watch'));
-connect(); loadFno(); requestAnimationFrame(frame);
+connect(); loadFno(); loadNews(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

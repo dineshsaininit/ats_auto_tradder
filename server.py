@@ -48,6 +48,7 @@ load_dotenv(BASE / ".env")
 logzero.loglevel(logging.CRITICAL)  # SmartApi logs the PIN in plain text on login errors
 
 import ai  # noqa: E402  (reads model overrides from .env)
+import news  # noqa: E402
 
 API_KEY = os.getenv("ANGEL_API_KEY", "").strip()
 CLIENT_CODE = os.getenv("ANGEL_CLIENT_CODE", "").strip()
@@ -415,6 +416,7 @@ def index_scrips():
         u["expiries"] = sorted(u["opts"])
     S.scrips = idx
     S.fno = fno
+    S.eq = eq
     S.scrip_status = f"{len(idx):,} instruments"
     print(f"[scrip] loaded {len(idx):,} instruments, {len(fno)} F&O underlyings", flush=True)
 
@@ -450,6 +452,14 @@ async def lifespan(app):
     LOOP = asyncio.get_running_loop()
     threading.Thread(target=feed_thread, daemon=True, name="smartapi-feed").start()
     threading.Thread(target=load_scrips, daemon=True, name="scrip-loader").start()
+
+    def news_loop():
+        for _ in range(60):                 # let the instrument list load first so stocks can be tagged
+            if S.fno:
+                break
+            time.sleep(0.5)
+        NEWS.run_forever(every=60)
+    threading.Thread(target=news_loop, daemon=True, name="news").start()
 
     async def stats():
         last = 0
@@ -579,6 +589,39 @@ async def _ensure(keys, need=0.8, wait=4.0):
         if have >= need * len(keys):
             break
         await asyncio.sleep(0.15)
+
+
+# --------------------------------------------------------------------------- news
+def _sym_keys(items):
+    """attach the live-quote key (exch:token) for every stock an item mentions"""
+    eq = getattr(S, "eq", {})
+    for it in items:
+        syms = set(it.get("symbols", [])) | set((it.get("ai") or {}).get("stocks", []))
+        it["keys"] = {sym: f"{eq[sym][0]}:{eq[sym][1]}" for sym in syms if sym in eq}
+        for ix in it.get("indices", []):
+            if ix in INDEX_SPOT:
+                e, t, _ = INDEX_SPOT[ix]
+                it["keys"][ix] = f"{e}:{t}"
+    return items
+
+
+def _news_ai(items):
+    for x in items:
+        it = NEWS.items.get(x["id"])
+        if it:
+            x["keys"] = _sym_keys([it])[0]["keys"]
+    broadcast({"type": "news_ai", "items": items})
+
+
+NEWS = news.NewsHub(DATA, fno_names=lambda: set(S.fno) | {w["name"] for w in S.watchlist if w.get("name")},
+                    known=lambda: set(getattr(S, "eq", {})),
+                    on_new=lambda items: broadcast({"type": "news", "items": _sym_keys(items)[:80]}),
+                    on_ai=_news_ai)
+
+
+@app.get("/api/news")
+async def api_news(limit: int = 300):
+    return {"items": _sym_keys(NEWS.latest(min(limit, 600))), "status": NEWS.status}
 
 
 @app.get("/api/ai/providers")
