@@ -365,6 +365,14 @@
         if (s.d !== d) { s.d = d; s.pv = 0; s.v = 0; } s.pv += x * v; s.v += v; return s.v ? s.pv / s.v : x; },
       macd: (s, n) => { const x = A(n, 0, "source"); const m = ema(sub(s, "f"), x, A(n, 1, "fastlen")) - ema(sub(s, "s"), x, A(n, 2, "slowlen"));
         const sg = ema(sub(s, "g"), m, A(n, 3, "siglen")); return [m, sg, m - sg]; },
+      dmi: (s, n) => { const len = A(n, 0, "diLength"), sm = A(n, 1, "adxSmoothing"), b = bars[i], p = bars[i - 1];
+        if (!p) return [NaN, NaN, NaN];
+        const u = b.high - p.high, d = p.low - b.low;
+        const tr = rma(sub(s, "t"), series("ta.tr", i), len);
+        const pd = rma(sub(s, "p"), u > d && u > 0 ? u : 0, len), md = rma(sub(s, "m"), d > u && d > 0 ? d : 0, len);
+        const plus = tr ? 100 * pd / tr : NaN, minus = tr ? 100 * md / tr : NaN;
+        const dx = plus + minus ? 100 * Math.abs(plus - minus) / (plus + minus) : 0;
+        return [plus, minus, isNa(plus) ? NaN : rma(sub(s, "x"), dx, sm)]; },
       bb: (s, n) => { const x = A(n, 0, "series"), len = A(n, 1, "length"), mult = A(n, 2, "mult"); const b = win(s, x, len); if (!b) return [NaN, NaN, NaN];
         const m = smaW(b), sd = Math.sqrt(b.reduce((a, v) => a + (v - m) ** 2, 0) / b.length); return [m, m + mult * sd, m - mult * sd]; },
       supertrend: (s, n) => {

@@ -297,6 +297,52 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 .err{color:#ffb3c0;font-size:12.5px;word-break:break-word}
 @media (max-width:640px){.cons{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}}
 
+/* ---------- auto trader ---------- */
+.mpill{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font:700 12px Inter;cursor:pointer;border:1px solid var(--line2);background:var(--panel);white-space:nowrap}
+.mpill.demo{color:var(--brand2);border-color:rgba(24,214,198,.4)} .mpill.real{color:#fff;background:rgba(255,79,109,.22);border-color:var(--down);animation:rpulse 2s infinite}
+@keyframes rpulse{50%{box-shadow:0 0 0 4px rgba(255,79,109,.18)}}
+.botgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:12px;align-items:start}
+.botcol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bset{padding:14px;display:flex;flex-direction:column;gap:12px}
+.brow{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end}
+.brow .fld input[type=number]{width:118px}
+#bWal{flex-wrap:wrap} #bWal .chip{flex:1 0 30%}
+.modeseg button{padding:7px 14px;font-size:13px}
+.modeseg button.real.on{background:var(--downbg);color:var(--down);box-shadow:inset 0 0 0 1px rgba(255,79,109,.5)}
+.symchip{display:flex;align-items:baseline;gap:10px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);min-width:220px}
+.symchip b{font:700 15px Montserrat}.symchip .num{font-size:14px}
+.tog{display:flex;gap:6px;flex-wrap:wrap}
+.tog label{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line2);border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);user-select:none}
+.tog label:has(input:checked){border-color:rgba(24,214,198,.5);color:var(--text);background:var(--brandbg)}
+.tog input{accent-color:var(--brand);margin:0}
+.bigbtn{width:100%;padding:18px;border:0;border-radius:14px;cursor:pointer;font:800 22px Montserrat,sans-serif;letter-spacing:.12em;color:#03131a;
+  background:linear-gradient(135deg,#22d38f,#18d6c6 45%,#ff4f6d);box-shadow:0 10px 30px rgba(24,214,198,.25);transition:transform .1s,filter .15s}
+.bigbtn:hover{filter:brightness(1.08)} .bigbtn:active{transform:scale(.99)} .bigbtn:disabled{opacity:.5;cursor:wait}
+.bigbtn small{display:block;font:600 11.5px Inter;letter-spacing:0;margin-top:4px;color:#06222a}
+.bstate{border:1px solid var(--line2);border-radius:14px;padding:14px 16px;background:var(--panel2);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bstate.armed{border-color:rgba(245,185,66,.5)} .bstate.open{border-color:rgba(24,214,198,.6)}
+.bstate .big{font:700 18px Montserrat} .bstate .grow{flex:1;min-width:200px}
+.radar{width:34px;height:34px;border-radius:50%;border:2px solid var(--warn);position:relative;flex:none}
+.radar::after{content:'';position:absolute;inset:6px;border-radius:50%;background:var(--warn);animation:pulse 1.4s infinite;opacity:.6}
+.stchip{font:700 10.5px Inter;padding:2px 8px;border-radius:5px;letter-spacing:.05em;text-transform:uppercase}
+.stchip.armed{background:rgba(245,185,66,.15);color:var(--warn)} .stchip.open,.stchip.entering,.stchip.exiting{background:var(--brandbg);color:var(--brand2)}
+.stchip.done{background:var(--raise);color:var(--muted)} .stchip.cancelled{background:var(--raise);color:var(--dim)} .stchip.error{background:var(--downbg);color:var(--down)}
+.stchip.demo{background:var(--brandbg);color:var(--brand)} .stchip.real{background:var(--downbg);color:var(--down)}
+.botc{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.botc .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.botc .msg{font-size:12.5px;color:#cfd9ea}
+.botc details summary{cursor:pointer;font-size:11.5px;color:var(--dim)}
+.evl{max-height:180px;overflow:auto;font:11.5px/1.5 var(--mono);color:var(--muted);margin-top:4px}
+.sigbox{padding:14px;display:flex;flex-direction:column;gap:12px}
+.trg{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)}
+.trg.b{border-left:3px solid var(--up)} .trg.s{border-left:3px solid var(--down)}
+.trg small{display:block;color:var(--dim);font-size:11.5px}
+.vt td,.vt th{padding:5px 10px;font-size:12px}
+.vbar{display:inline-block;width:60px;height:6px;background:var(--line);border-radius:3px;position:relative;vertical-align:middle}
+.vbar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.warnbox{padding:10px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);line-height:1.5}
+@media (max-width:1100px){.botgrid{grid-template-columns:1fr}}
+
 @media (max-width:1280px){main{grid-template-columns:minmax(0,1fr)}.detail{position:static}.tw{max-height:none}}
 @media (max-width:900px){.hstats .hs.opt{display:none} nav kbd{display:none}}
 @media (max-width:640px){header{padding:8px 16px;gap:10px;flex-wrap:wrap}.brand img{height:28px}nav{order:3;width:100%}nav button{flex:1;justify-content:center;padding:7px 6px}
@@ -313,11 +359,13 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
     <button data-p="chart">Charts <kbd>4</kbd></button>
     <button data-p="ai">✦ AI Analyst <kbd>5</kbd></button>
     <button data-p="news">News <span class="nbadge" id="nBadge" hidden></span><kbd>6</kbd></button>
+    <button data-p="bot">⚡ Auto Trader <kbd>7</kbd></button>
   </nav>
   <div class="hstats">
     <div class="hs opt"><b class="num" id="tps">0</b><span>Ticks / sec</span></div>
     <div class="hs opt"><b class="num" id="subs">0</b><span>Live symbols</span></div>
     <div class="hs opt"><b class="num" id="lag">–</b><span>Exch → Server</span></div>
+    <button class="mpill demo" id="modePill" title="Trading mode — open Auto Trader">DEMO</button>
     <div class="hs"><b class="num" id="clock">--:--:--</b><span>IST</span></div>
     <div class="pill starting" id="pill"><i class="dot"></i><span id="pillt">Connecting</span></div>
   </div>
@@ -370,6 +418,75 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
         <div class="empty" id="cEmpty">Loading F&amp;O instruments…</div>
       </div>
     </section>
+
+    <!-- AUTO TRADER -->
+    <div class="page" id="p-bot">
+      <div class="botgrid">
+        <div class="botcol">
+          <section class="card">
+            <div class="card-h"><h2>⚡ Auto Trader</h2>
+              <div class="seg modeseg" id="bMode"><button data-v="demo">Demo · virtual ₹</button><button data-v="real" class="real">Real money</button></div>
+              <span class="r" id="bDb"></span></div>
+            <div class="bset">
+              <div class="brow">
+                <div class="fld" style="flex:1 1 240px;max-width:320px"><span>Symbol (stock or future)</span>
+                  <div class="search" style="margin:0;max-width:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="bQ" placeholder="e.g. RELIANCE, NIFTY FUT…" autocomplete="off"><div class="results" id="bRes"></div></div></div>
+                <div class="symchip" id="bSym"><span class="dim">No symbol picked</span></div>
+              </div>
+              <div class="brow">
+                <div class="fld"><span>Timeframe</span><div class="seg" id="bTf"><button data-v="1m">1m</button><button data-v="3m">3m</button><button data-v="5m">5m</button><button data-v="15m">15m</button><button data-v="30m">30m</button><button data-v="1h">1H</button><button data-v="1D">1D</button></div></div>
+                <div class="fld"><span>Product</span><div class="seg" id="bProd"><button data-v="INTRADAY">Intraday (MIS)</button><button data-v="DELIVERY">Delivery / carry</button></div></div>
+                <div class="fld"><span>Direction</span><div class="seg" id="bDir"><button data-v="long">Long only</button><button data-v="both">Long + short</button></div></div>
+              </div>
+              <div class="brow">
+                <label class="fld"><span>Risk / trade %</span><input id="bRisk" type="number" min="0.1" max="10" step="0.1" value="1"></label>
+                <label class="fld"><span>Max capital ₹ (0 = any)</span><input id="bCap" type="number" min="0" step="1000" value="0"></label>
+                <label class="fld"><span>Fixed qty (0 = auto)</span><input id="bQty" type="number" min="0" step="1" value="0"></label>
+                <label class="fld"><span>Min confidence %</span><input id="bConf" type="number" min="30" max="95" step="1" value="55"></label>
+                <label class="fld"><span>Min reward : risk</span><input id="bRR" type="number" min="1" max="5" step="0.1" value="1.5"></label>
+              </div>
+              <div class="fld"><span>Pattern families (from the books)</span><div class="tog" id="bGroups"></div></div>
+              <div class="fld"><span>Trend / momentum filters that must agree</span><div class="tog" id="bBias"></div></div>
+              <div class="fld"><span>Options</span><div class="tog">
+                <label title="Backtest this symbol first and switch off patterns that lost money on it"><input type="checkbox" id="bLearn" checked>Learn from history first</label>
+                <label title="Chandelier trailing stop + breakeven after 1R"><input type="checkbox" id="bTrail" checked>Trailing stop</label>
+                <label title="Breakouts need above-average volume"><input type="checkbox" id="bVol" checked>Volume confirmation</label>
+                <label title="Demo only: keep evaluating on the last closed bars even when the market is shut (for testing)"><input type="checkbox" id="bOff">Demo: run outside market hours</label>
+              </div></div>
+              <div id="bAction"></div>
+            </div>
+            <div class="warnbox"><b class="mut">No system can guarantee profit.</b> The engine only buys when a completed chart pattern, trend and momentum agree and the reward:risk is good enough. Every trade has a stop-loss sized to the risk % above, so losers stay small, but losing trades will still happen. Run the backtest and use <b>Demo</b> mode before you put real money in.</div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>Live signal</h2><span class="r" id="bSigT"></span><button class="btn" id="bSigR">↻ Analyse</button></div>
+            <div class="sigbox" id="bSig"><div class="empty">Pick a symbol to see what the engine sees right now.</div></div>
+          </section>
+
+          <section class="card">
+            <div class="card-h"><h2>Backtest · same rules on past bars</h2><button class="btn pri" id="bBt">Run backtest</button><span class="r" id="bBtT"></span></div>
+            <div id="bBtOut"><div class="empty">Replays the exact entry/exit rules bar by bar on this symbol's history, including brokerage and taxes.</div></div>
+          </section>
+        </div>
+
+        <div class="botcol">
+          <section class="card">
+            <div class="card-h"><h2 id="bWalT">Demo wallet</h2><span class="r" id="bWalS"></span></div>
+            <div class="snapchips" id="bWal"></div>
+            <div class="card-h" id="bWalA" style="border:0;border-top:1px solid var(--line)"></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><h2>Bots</h2><span class="r" id="bBotsN"></span></div>
+            <div id="bBots"><div class="empty">No bots yet. Pick a symbol and press BUY_SELL.</div></div>
+          </section>
+          <section class="card">
+            <div class="card-h"><h2>Trade history</h2><span class="r" id="bHistS"></span><button class="btn" id="bHistR">↻</button></div>
+            <div style="max-height:420px;overflow:auto"><table class="vt" style="width:100%"><thead><tr><th class="tl">Closed</th><th class="tl">Symbol</th><th>Side</th><th>Qty</th><th>Entry</th><th>Exit</th><th>P&amp;L</th><th class="tl">Why</th></tr></thead><tbody id="bHist"></tbody></table></div>
+          </section>
+        </div>
+      </div>
+    </div>
 
     <!-- NEWS -->
     <section class="page card" id="p-news">
@@ -522,6 +639,7 @@ function handle(m){
     case 'status': setStatus(m); break;
     case 'news': addNews(m.items); break;
     case 'news_ai': m.items.forEach(x=>{ const it=NEWS.byId[x.id]; if(it){ it.ai=x.ai; if(x.keys) it.keys=x.keys; } }); newsDirty(); break;
+    case 'trader': if(BOT.loaded) botOnMsg(m); break;
     case 'stats': $('tps').textContent=f0.format(m.tps); $('subs').textContent=m.subs; break;
   }
 }
@@ -537,6 +655,8 @@ function sendView(){
     if(sel) s.add(sel);
     if(CHART.k) s.add(CHART.k);
     if(page==='news') NEWS.viewKeys.forEach(k=>s.add(k));
+    if(BCFG.k && page==='bot') s.add(BCFG.k);
+    BOT.bots.forEach(b=>{ if(BACTIVE.includes(b.state)) s.add(b.k); });
     const keys=[...s].sort(), j=keys.join(',');
     if(j!==lastView){ lastView=j; send({action:'view',keys}); }
   },15);
@@ -571,7 +691,7 @@ function setStatus(s){
 }
 
 /* =================== pages / nav =================== */
-const PAGES=['watch','chain','fut','chart','ai','news'];
+const PAGES=['watch','chain','fut','chart','ai','news','bot'];
 function show(p){
   page=p; $('main').classList.toggle('nodetail',p==='ai'); if(p==='ai') aiInit(); document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
@@ -580,13 +700,15 @@ function show(p){
   if(p==='chain' && CH.built) requestAnimationFrame(scrollAtm);
   if(p==='chart') requestAnimationFrame(chartOpen);
   if(p==='news'){ NEWS.unseen=0; $('nBadge').hidden=true; renderNews(); }
-  $('main').classList.toggle('nodetail',p==='ai'||p==='news');
+  if(p==='bot') botOpen();
+  $('main').classList.toggle('nodetail',p==='ai'||p==='news'||p==='bot');
+  sendView();
 }
 $('nav').onclick=e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.p); };
 addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(PAGES.includes(h)&&h!==page) show(h); });
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
-  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai'); else if(e.key==='6') show('news');
+  if(e.key==='1') show('watch'); else if(e.key==='2') show('chain'); else if(e.key==='3') show('fut'); else if(e.key==='4') show('chart'); else if(e.key==='5') show('ai'); else if(e.key==='6') show('news'); else if(e.key==='7') show('bot');
   else if(e.key==='/'){ e.preventDefault(); show('watch'); $('q').focus(); }
 });
 
@@ -1452,10 +1574,299 @@ function modelCard(r){
   return c;
 }
 
+/* =================== auto trader =================== */
+const BOT={mode:'demo',wallet:{},bots:[],catalogue:{},groups:{},defaults:{},real_allowed:false,real_funds:null,limits:{},today:{pnl:0,trades:0},loaded:false};
+const BCFG=Object.assign({k:null,sym:null,tf:'5m',product:'INTRADAY',dir:'long',risk_pct:1,max_capital:0,qty:0,min_conf:55,min_rr:1.5,
+  learn:true,trail:true,volume_confirm:true,offhours:false,groups:null,bias:null},store.get('bot.cfg',{}));
+const BACTIVE=['armed','entering','open','exiting'];
+const BG_NAMES={chart:'Chart patterns (double/triple top-bottom, H&S, triangles, rectangles, cup & handle)',breakout:'Breakouts (Donchian, gaps, NR4)',candles:'Candlesticks (pin bar, engulfing, harami, doji…)',crosses:'Crossovers (golden/death cross, EMA, MACD)'};
+const BG_SHORT={chart:'Chart patterns',breakout:'Breakouts',candles:'Candlesticks',crosses:'Crossovers'};
+let bSig=null, bSigT=null, bSigBusy=false, bHistMode=null;
+const rs=v=>v==null||isNaN(v)?'–':'₹'+f2.format(v);
+const rsS=v=>v==null||isNaN(v)?'–':(v>0?'+':v<0?'−':'')+'₹'+f2.format(Math.abs(v));
+const catN=id=>(BOT.catalogue[id]||[id])[0];
+const bSave=()=>store.set('bot.cfg',BCFG);
+
+async function botLoad(){
+  try{ const s=await fetch('/api/trade/state').then(r=>r.json()); if(s.error) throw new Error(s.error); Object.assign(BOT,s,{loaded:true}); }
+  catch(e){ $('bDb').textContent='trader offline: '+e.message; return; }
+  if(!BCFG.groups) BCFG.groups=[...BOT.defaults.groups];
+  if(!BCFG.bias) BCFG.bias=[...BOT.defaults.bias];
+  botForm(); botRender(); sendView();
+  if(page==='bot') botOpen();
+}
+function botOnMsg(m){
+  Object.assign(BOT,{mode:m.mode,wallet:m.wallet,real_funds:m.real_funds,bots:m.bots});
+  const fin=m.bots.some(b=>b.state==='done'&&b.exit_ts&&Date.now()/1000-b.exit_ts<5);
+  if(fin && page==='bot') botHist();
+  botRender(); sendView();
+}
+function botMyBot(){ return BCFG.k ? BOT.bots.find(b=>b.k===BCFG.k&&BACTIVE.includes(b.state)) : null; }
+function botLast(){ return BCFG.k ? BOT.bots.find(b=>b.k===BCFG.k&&!BACTIVE.includes(b.state)) : null; }
+function botUpnl(b){
+  if(b.state!=='open'&&b.state!=='exiting') return null;
+  const t=T[b.k]; if(!t||!t.ltp) return b.upnl??null;
+  const px=b.side>0?(t.bids?.[0]?.[0]||t.ltp):(t.asks?.[0]?.[0]||t.ltp);
+  return (px-b.entry_px)*b.side*b.qty-(b.charges||0);
+}
+
+/* ---- form ---- */
+function segSet(id,v){ $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
+function botForm(){
+  segSet('bTf',BCFG.tf); segSet('bProd',BCFG.product); segSet('bDir',BCFG.dir);
+  $('bRisk').value=BCFG.risk_pct; $('bCap').value=BCFG.max_capital; $('bQty').value=BCFG.qty; $('bConf').value=BCFG.min_conf; $('bRR').value=BCFG.min_rr;
+  $('bLearn').checked=BCFG.learn; $('bTrail').checked=BCFG.trail; $('bVol').checked=BCFG.volume_confirm; $('bOff').checked=BCFG.offhours;
+  $('bGroups').innerHTML=Object.keys(BOT.groups).map(g=>`<label title="${esc(BG_NAMES[g]||g)}"><input type="checkbox" value="${g}" ${BCFG.groups.includes(g)?'checked':''}>${esc(BG_SHORT[g]||g)} <span class="dim">${BOT.groups[g].length}</span></label>`).join('');
+  const biasIds=['trend','fib','adx','macd','rsi','supertrend','vwap'];
+  $('bBias').innerHTML=biasIds.map(id=>`<label title="${esc((BOT.catalogue[id]||[])[1]||'')}"><input type="checkbox" value="${id}" ${BCFG.bias.includes(id)?'checked':''}>${esc(catN(id))}</label>`).join('');
+  botSym();
+}
+function botSym(){
+  const k=BCFG.k, t=k&&T[k];
+  if(!k){ $('bSym').innerHTML='<span class="dim">No symbol picked</span>'; return; }
+  const prev=t?.c, ch=t&&prev?t.ltp-prev:null;
+  $('bSym').innerHTML=`<b>${esc(BCFG.sym||k)}</b><span class="num">${t?pf(t.ltp,k):'–'}</span><span class="num ${sign(ch)}" style="font-size:12px">${ch==null?'':sgn(ch,f2.format)+' ('+sgn(pct(t.ltp,prev),f2.format)+'%)'}</span>`;
+}
+function botReadForm(){
+  const num=(id,d)=>{ const v=parseFloat($(id).value); return isNaN(v)?d:v; };
+  Object.assign(BCFG,{risk_pct:num('bRisk',1),max_capital:num('bCap',0),qty:Math.max(0,Math.floor(num('bQty',0))),min_conf:num('bConf',55),min_rr:num('bRR',1.5),
+    learn:$('bLearn').checked,trail:$('bTrail').checked,volume_confirm:$('bVol').checked,offhours:$('bOff').checked,
+    groups:[...$('bGroups').querySelectorAll('input:checked')].map(i=>i.value),bias:[...$('bBias').querySelectorAll('input:checked')].map(i=>i.value)});
+  bSave();
+}
+function botParams(){ return {groups:BCFG.groups,bias:BCFG.bias,min_conf:BCFG.min_conf,min_rr:BCFG.min_rr,allow_short:BCFG.dir==='both',volume_confirm:BCFG.volume_confirm}; }
+function botResetBt(t){ $('bBtOut').innerHTML='<div class="empty">'+t+'</div>'; }
+['bTf','bProd','bDir'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  const key={bTf:'tf',bProd:'product',bDir:'dir'}[id]; BCFG[key]=b.dataset.v; segSet(id,b.dataset.v); bSave();
+  if(id!=='bProd'){ bSig=null; botSigRender(); botAnalyze(); } botRender(); botResetBt('Settings changed — run the backtest again.'); }));
+['bRisk','bCap','bQty','bConf','bRR','bLearn','bTrail','bVol','bOff'].forEach(id=>$(id).addEventListener('change',()=>{ botReadForm(); clearTimeout(bSigT); bSigT=setTimeout(botAnalyze,400); }));
+$('bGroups').addEventListener('change',()=>{ botReadForm(); botAnalyze(); });
+$('bBias').addEventListener('change',()=>{ botReadForm(); botAnalyze(); });
+function botPick(k,sym,itype){
+  BCFG.k=k; BCFG.sym=sym; BCFG.itype=itype||null; bSave();
+  bSig=null; botSym(); botSigRender(); botRender(); sendView(); botAnalyze();
+  botResetBt('Run the backtest to see how these rules did on '+esc(sym)+'.');
+}
+
+/* symbol search */
+(function(){
+  const q=$('bQ'), R2=$('bRes'); let t2, res=[];
+  q.addEventListener('input',()=>{ clearTimeout(t2); t2=setTimeout(async()=>{ const v=q.value.trim(); if(!v){ R2.classList.remove('show'); return; }
+    const r=await fetch('/api/search?q='+encodeURIComponent(v)).then(r=>r.json()).catch(()=>({results:[]})); if(q.value.trim()!==v) return; res=r.results||[];
+    R2.innerHTML=res.length?res.map((s,i)=>`<div class="res" data-i="${i}"><div style="min-width:0"><div class="s">${esc(s.symbol)}</div><div class="nm">${esc(s.name)}${s.expiry?' · '+esc(s.expiry):''}${s.itype==='AMXIDX'?' · index (signals only)':''}</div></div><span class="tag">${s.seg}</span></div>`).join(''):'<div class="res dim">No matches</div>';
+    R2.classList.add('show'); },100); });
+  q.addEventListener('keydown',e=>{ if(e.key==='Enter'&&res[0]) pick(res[0]); if(e.key==='Escape'){ R2.classList.remove('show'); q.blur(); } });
+  R2.addEventListener('click',e=>{ const d=e.target.closest('.res'); if(d&&d.dataset.i) pick(res[+d.dataset.i]); });
+  document.addEventListener('click',e=>{ if(!e.target.closest('#p-bot .search')) R2.classList.remove('show'); });
+  function pick(s){ const k=s.exch+':'+s.token; META[k]=Object.assign(META[k]||{},{symbol:s.symbol,exch:s.exch,name:s.name});
+    q.value=''; R2.classList.remove('show'); botPick(k,s.symbol,s.itype); }
+})();
+
+/* ---- mode ---- */
+async function botSetMode(m){
+  if(m===BOT.mode) return;
+  let conf='';
+  if(m==='real'){
+    if(!BOT.real_allowed){ alert('Real trading is locked.\n\nTo unlock it, set ALLOW_REAL_TRADING=true in the .env file and restart the server.\nSafety caps: REAL_MAX_ORDER_VALUE and REAL_MAX_DAILY_LOSS.'); return; }
+    conf=(prompt(`REAL MONEY MODE\n\nNew bots will place real orders on your Angel One account.\nCaps: max ₹${f0.format(BOT.limits.max_order||0)} per order, no new trades for the day after −₹${f0.format(BOT.limits.max_daily_loss||0)}.\nProfit is NOT guaranteed — you can lose money.\n\nType REAL to continue:`)||'').trim();
+    if(conf!=='REAL') return;
+  }
+  const r=await post('/api/trade/mode',{mode:m,confirm:conf}).catch(e=>({error:e.message}));
+  if(r.error){ alert(r.error); return; }
+  Object.assign(BOT,r); botRender(); botHist();
+}
+$('bMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) botSetMode(b.dataset.v); });
+$('modePill').onclick=()=>show('bot');
+
+/* ---- BUY_SELL ---- */
+async function botStart(){
+  if(!BCFG.k) return;
+  if(BCFG.itype==='AMXIDX'){ alert('An index itself can\'t be bought. Pick its future (e.g. NIFTY FUT) or a stock.'); return; }
+  botReadForm();
+  if(!BCFG.groups.length){ alert('Switch on at least one pattern family.'); return; }
+  if(BOT.mode==='real' && !confirm(`Arm a REAL-MONEY bot on ${BCFG.sym}?\nIt will buy and sell automatically on your Angel One account when the setup appears.`)) return;
+  const btn=$('bGo'); if(btn){ btn.disabled=true; btn.innerHTML='Arming…'+(BCFG.learn?'<small>learning from this symbol\'s history first</small>':''); }
+  const body=Object.assign({k:BCFG.k,tf:BCFG.tf,product:BCFG.product,risk_pct:BCFG.risk_pct,max_capital:BCFG.max_capital,qty:BCFG.qty,
+    trail:BCFG.trail,offhours:BCFG.offhours,learn:BCFG.learn},botParams());
+  const r=await post('/api/trade/start',body).catch(e=>({error:e.message}));
+  if(r.error) alert(r.error);
+  else if(!BOT.bots.find(b=>b.id===r.id)) BOT.bots.unshift(r);
+  botRender(); sendView();
+}
+async function botCancel(id,open){
+  if(open && !confirm('Exit this position now at market?')) return;
+  const r=await post('/api/trade/cancel',{id}).catch(e=>({error:e.message})); if(r.error) alert(r.error);
+}
+async function botDismiss(id){ await post('/api/trade/dismiss',{id}).catch(()=>{}); BOT.bots=BOT.bots.filter(b=>b.id!==id); botRender(); }
+
+function botAction(){
+  const el=$('bAction'), b=botMyBot(), last=botLast();
+  if(!BCFG.k){ el.innerHTML='<button class="bigbtn" disabled>BUY_SELL<small>Pick a symbol first</small></button>'; return; }
+  if(!b){
+    const lastTxt=last&&last.state==='done'&&Date.now()/1000-last.exit_ts<6*3600?`<div class="dim" style="font-size:12.5px;margin-bottom:8px">Last cycle on ${esc(last.symbol)}: <b class="${sign(last.pnl)}">${rsS(last.pnl)}</b> · ${esc(last.msg||'')}</div>`:'';
+    el.innerHTML=lastTxt+`<button class="bigbtn" id="bGo">BUY_SELL<small>${BOT.mode==='real'?'REAL MONEY · ':'Demo · '}buys only when the right pattern appears, then sells by the rules · ${esc(BCFG.sym)} ${BCFG.tf}</small></button>`;
+    $('bGo').onclick=botStart; return;
+  }
+  if(b.state==='armed'){
+    el.innerHTML=`<div class="bstate armed"><div class="radar"></div><div class="grow"><div class="big">Waiting for the right setup…</div>
+      <div class="dim" style="font-size:12.5px;margin-top:3px">${esc(b.msg||'')}</div>
+      ${b.signal?`<div class="dim" style="font-size:12px;margin-top:3px">Last check: ${esc(b.signal.signal)} · confidence ${b.signal.conf??'–'}%</div>`:''}</div>
+      <button class="btn" data-cancel="${b.id}">Cancel</button></div>`;
+  } else {
+    const u=botUpnl(b), side=b.side>0?'LONG':'SHORT';
+    el.innerHTML=`<div class="bstate open"><div class="grow"><div class="big">${b.state==='entering'?'Placing entry order…':b.state==='exiting'?'Closing position…':`In trade · ${side} ${b.qty} @ ${pf(b.entry_px,b.k)}`}</div>
+      ${b.entry_px?`<div class="num" style="font-size:12.5px;margin-top:4px">Stop ${pf(b.stop,b.k)} · Target ${pf(b.target,b.k)} · LTP ${pf(T[b.k]?.ltp??b.ltp,b.k)}</div>`:''}
+      <div class="dim" style="font-size:12px;margin-top:3px">${b.trig?esc(catN(b.trig))+' · ':''}${esc(b.msg||'')}</div></div>
+      <div style="text-align:right"><div class="num ${sign(u)}" style="font:700 22px var(--mono)" data-upnl="${b.id}">${rsS(u)}</div><div class="dim" style="font-size:11px">unrealised, after charges</div></div>
+      ${b.state==='open'?`<button class="btn" data-exit="${b.id}" style="color:var(--down)">Exit now</button>`:''}</div>`;
+  }
+}
+$('bAction').addEventListener('click',e=>{ const c=e.target.closest('[data-cancel]'), x=e.target.closest('[data-exit]');
+  if(c) botCancel(c.dataset.cancel,false); if(x) botCancel(x.dataset.exit,true); });
+
+/* ---- wallet / bots ---- */
+function botWallet(){
+  const real=BOT.mode==='real', w=BOT.wallet||{};
+  const pill=$('modePill'); pill.className='mpill '+BOT.mode; pill.textContent=real?'● REAL MONEY':'DEMO · ₹'+f0.format(w.cash||0);
+  segSet('bMode',BOT.mode);
+  $('bDb').textContent=BOT.db?('data: '+(BOT.db==='postgres'?'Neon Postgres':'local SQLite')+(BOT.db_error?' (Neon unreachable)':'')):'';
+  $('bDb').title=BOT.db_error||'';
+  let chips;
+  if(!real){
+    let open=0, upnl=0;
+    BOT.bots.forEach(b=>{ if(b.mode==='demo'&&(b.state==='open'||b.state==='exiting')){ const u=botUpnl(b)||0; open+=b.qty*b.entry_px+u+(b.charges||0); upnl+=u; } });
+    const eq=(w.cash||0)+open, tot=eq-(w.start_cash||0);
+    $('bWalT').textContent='Demo wallet · virtual money';
+    $('bWalS').innerHTML=`started with ${rs(w.start_cash)}`;
+    chips=[['Equity',rs(eq),''],['Total P&L',rsS(tot),sign(tot)],['Free cash',rs(w.cash),''],['Unrealised',rsS(upnl),sign(upnl)],['Realised',rsS(w.realized),sign(w.realized)],['Charges paid',rs(w.charges),''],['Today',rsS(BOT.today?.pnl)+' · '+(BOT.today?.trades||0)+' trades',sign(BOT.today?.pnl)]];
+    if(!$('bReset')){
+      $('bWalA').innerHTML=`<button class="btn" id="bReset">Reset demo wallet</button><span class="dim" style="font-size:11.5px">Fills use the live best bid/ask and include brokerage, STT, exchange charges &amp; GST — same as a real trade.</span>`;
+      $('bReset').onclick=async()=>{ const v=prompt('Reset the demo wallet to how much virtual capital (₹)?', String(BOT.wallet.start_cash||100000)); if(!v) return;
+        const r=await post('/api/trade/wallet/reset',{capital:parseFloat(v.replace(/[,₹\s]/g,''))}).catch(e=>({error:e.message})); if(r.error) alert(r.error); else { Object.assign(BOT,r); botRender(); botHist(); } };
+    }
+  } else {
+    const f=BOT.real_funds||{};
+    $('bWalT').textContent='Real account · Angel One';
+    $('bWalS').textContent=f.ts?'updated '+tf.format(new Date(f.ts*1000)):'';
+    chips=f.error?[['Funds','unavailable','down']]:[['Available',rs(f.available),''],['Net',rs(f.net),''],['Utilised',rs(f.utilised),'']];
+    chips.push(['Today (bots)',rsS(BOT.today?.pnl)+' · '+(BOT.today?.trades||0),sign(BOT.today?.pnl)],['Max / order',rs(BOT.limits?.max_order),''],['Daily loss stop',rs(BOT.limits?.max_daily_loss),'']);
+    $('bWalA').innerHTML=`<span class="down" style="font-size:12px;font-weight:600">Real money. Orders go to your Angel One account, each protected by a stop-loss order at the broker.</span>`;
+  }
+  $('bWal').innerHTML=chips.map(([n,v,c])=>`<div class="chip"><span>${n}</span><b class="${c}">${v}</b></div>`).join('');
+}
+function botBots(){
+  const L=BOT.bots;
+  $('bBotsN').textContent=L.filter(b=>BACTIVE.includes(b.state)).length+' active';
+  if(!L.length){ $('bBots').innerHTML='<div class="empty">No bots yet. Pick a symbol and press BUY_SELL.</div>'; return; }
+  const open=new Set([...$('bBots').querySelectorAll('details[open]')].map(d=>d.dataset.id));
+  $('bBots').innerHTML=L.map(b=>{
+    const act=BACTIVE.includes(b.state), u=botUpnl(b);
+    const pnl=b.state==='done'?`<b class="num ${sign(b.pnl)}">${rsS(b.pnl)}</b>`:u!=null?`<b class="num ${sign(u)}" data-upnl="${b.id}">${rsS(u)}</b>`:'';
+    const pos=b.entry_px?`<span class="num dim" style="font-size:12px">${b.side>0?'LONG':'SHORT'} ${b.qty} @ ${pf(b.entry_px,b.k)}${b.exit_px?' → '+pf(b.exit_px,b.k):` · SL ${pf(b.stop,b.k)} · TGT ${pf(b.target,b.k)}`}</span>`:'';
+    const btns=b.state==='armed'?`<button class="btn" data-cancel="${b.id}">Cancel</button>`:b.state==='open'?`<button class="btn" data-exit="${b.id}">Exit now</button>`:!act?`<button class="btn" data-dismiss="${b.id}" title="Remove from list">✕</button>`:'';
+    const learned=b.learned?`<div class="dim" style="font-size:11.5px">Learned: ${b.learned.trades} past trades, ${b.learned.win_rate}% wins, PF ${b.learned.pf??'–'}${b.learned.disabled?.length?' · switched off: '+b.learned.disabled.map(catN).join(', '):''}</div>`:'';
+    return `<div class="botc"><div class="top"><span class="stchip ${b.mode}">${b.mode}</span><b style="cursor:pointer" data-pick="${b.k}" data-sym="${esc(b.symbol)}">${esc(b.symbol)}</b><span class="dim" style="font-size:12px">${b.tf} · ${b.product==='DELIVERY'?'CNC':'MIS'}</span>
+      <span class="stchip ${b.state}">${b.state}</span>${pnl}<span style="margin-left:auto;display:flex;gap:6px">${btns}</span></div>
+      ${pos?`<div>${pos}</div>`:''}<div class="msg">${esc(b.msg||'')}</div>${learned}
+      <details data-id="${b.id}" ${open.has(b.id)?'open':''}><summary>Log (${(b.events||[]).length})</summary><div class="evl">${(b.events||[]).slice().reverse().map(([t,x])=>`<div>${tf.format(new Date(t*1000))} ${esc(x)}</div>`).join('')}</div></details></div>`;
+  }).join('');
+}
+$('bBots').addEventListener('click',e=>{
+  const c=e.target.closest('[data-cancel]'), x=e.target.closest('[data-exit]'), d=e.target.closest('[data-dismiss]'), p=e.target.closest('[data-pick]');
+  if(c) botCancel(c.dataset.cancel,false); else if(x) botCancel(x.dataset.exit,true); else if(d) botDismiss(d.dataset.dismiss);
+  else if(p && p.dataset.pick!==BCFG.k) botPick(p.dataset.pick,p.dataset.sym,null);
+});
+function botRender(){ if(!BOT.loaded) return; botWallet(); botAction(); botBots(); }
+/* live P&L between server pushes */
+setInterval(()=>{ if(!BOT.loaded) return;
+  if(page==='bot'){ botSym(); botWallet(); document.querySelectorAll('[data-upnl]').forEach(el=>{ const b=BOT.bots.find(x=>x.id===el.dataset.upnl); if(!b) return; const u=botUpnl(b); el.textContent=rsS(u); el.classList.remove('up','down'); if(sign(u)) el.classList.add(sign(u)); }); }
+  else if(BOT.mode==='demo') $('modePill').textContent='DEMO · ₹'+f0.format(BOT.wallet?.cash||0);
+},1000);
+
+/* ---- live signal ---- */
+async function botAnalyze(){
+  if(!BCFG.k || bSigBusy) return;
+  const k=BCFG.k, tfv=BCFG.tf; bSigBusy=true; $('bSigT').textContent='analysing…';
+  const r=await post('/api/trade/analyze',{k,tf:tfv,params:botParams()}).catch(e=>({error:e.message}));
+  bSigBusy=false;
+  if(k!==BCFG.k||tfv!==BCFG.tf){ botAnalyze(); return; }
+  bSig=r.error?{error:r.error}:r;
+  $('bSigT').textContent='updated '+tf.format(new Date());
+  botSigRender();
+}
+function botSigRender(){
+  const el=$('bSig'), s=bSig;
+  if(!BCFG.k){ el.innerHTML='<div class="empty">Pick a symbol to see what the engine sees right now.</div>'; return; }
+  if(!s){ el.innerHTML='<div class="empty">Analysing '+esc(BCFG.sym)+'…</div>'; return; }
+  if(s.error){ el.innerHTML='<div class="empty down">'+esc(s.error)+'</div>'; return; }
+  const cls=s.signal==='BUY'?'BULLISH':s.signal==='SELL'?'BEARISH':'NEUTRAL', k=BCFG.k;
+  const lvl=s.dir?`<div class="snapchips" style="background:none;gap:8px">
+      <div class="chip"><span>Entry ≈</span><b>${pf(s.entry,k)}</b></div><div class="chip"><span>Stop loss</span><b class="down">${pf(s.stop,k)}</b></div>
+      <div class="chip"><span>Target</span><b class="up">${pf(s.target,k)}</b></div><div class="chip"><span>Reward : risk</span><b>${s.rr??'–'}</b></div></div>`:'';
+  const trg=(s.triggers||[]).map(t=>{ const c=BOT.catalogue[t.id]||[t.id,'',''];
+    return `<div class="trg ${t.dir>0?'b':'s'}"><div style="flex:1"><b class="${t.dir>0?'up':'down'}">${t.dir>0?'▲':'▼'} ${esc(c[0])}</b> <span class="dim num" style="font-size:11.5px">weight ${Math.round((t.w||0)*100)}%</span>
+      <small>${esc(c[1])}${c[2]?' — <i>'+esc(c[2])+'</i>':''}</small>${t.note?`<small class="mut">${esc(t.note)}</small>`:''}${(t.notes||[]).length?`<small class="mut">${esc(t.notes.join(' · '))}</small>`:''}</div></div>`; }).join('');
+  const votes=(s.votes||[]).map(v=>{ const w=Math.abs(v.vote)*30;
+    return `<tr><td class="tl">${esc(catN(v.id))}</td><td><span class="vbar"><i style="${v.vote>=0?'left:30px':'right:30px'};width:${w}px;background:var(--${v.vote>=0?'up':'down'})"></i></span></td><td class="num ${sign(v.vote)}">${v.vote>0?'+':''}${v.vote.toFixed(2)}</td><td class="tl dim">${esc(v.why||'')}</td></tr>`; }).join('');
+  const ind=s.indicators?Object.entries(s.indicators).map(([n,v])=>`<div class="chip"><span>${esc(n)}</span><b>${v==null?'–':f2.format(v)}</b></div>`).join(''):'';
+  const recent=(s.marks||[]).slice(-8).reverse().map(m=>`<span class="stchip ${m.dir>0?'open':'error'}" title="${new Date(m.time*1000).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}">${m.dir>0?'▲':'▼'} ${esc(catN(m.id))}</span>`).join(' ');
+  el.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <span class="badge ${cls}">${s.signal==='WAIT'?'WAIT':s.signal==='BUY'?'▲ BUY':'▼ SELL'}</span>
+      <div style="flex:1;min-width:200px"><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mut">Confidence</span><b class="num">${s.conf??0}% <span class="dim">/ need ${BCFG.min_conf}%</span></b></div>
+        <div class="meter"><i style="width:${Math.min(100,s.conf||0)}%"></i></div>
+        <div class="dim" style="font-size:11.5px;margin-top:5px">Trend/momentum bias <b class="num ${sign(s.bias)}">${s.bias>0?'+':''}${(s.bias??0).toFixed(2)}</b> · price ${pf(s.price,k)} · ${s.bars} closed ${BCFG.tf} bars</div></div></div>
+    ${lvl}
+    ${(s.reasons||[]).length?`<div class="dim" style="font-size:12.5px">${s.signal==='WAIT'?'Not buying because: ':'Notes: '}${esc(s.reasons.join('; '))}</div>`:''}
+    ${trg?`<div style="display:flex;flex-direction:column;gap:6px">${trg}</div>`:''}
+    ${votes?`<table class="vt"><thead><tr><th class="tl">Filter</th><th>Vote</th><th></th><th class="tl">Reading</th></tr></thead><tbody>${votes}</tbody></table>`:''}
+    ${ind?`<div class="snapchips">${ind}</div>`:''}
+    ${recent?`<div style="font-size:12px;line-height:2"><span class="dim">Patterns in the last 150 bars:</span> ${recent}</div>`:''}`;
+}
+$('bSigR').onclick=botAnalyze;
+setInterval(()=>{ if(page==='bot'&&BCFG.k&&!document.hidden) botAnalyze(); },15000);
+
+/* ---- backtest ---- */
+$('bBt').onclick=async()=>{
+  if(!BCFG.k){ alert('Pick a symbol first'); return; }
+  botReadForm();
+  const btn=$('bBt'); btn.disabled=true; $('bBtT').textContent='running…';
+  const r=await post('/api/trade/backtest',{k:BCFG.k,tf:BCFG.tf,params:botParams(),risk_pct:BCFG.risk_pct,product:BCFG.product}).catch(e=>({error:e.message}));
+  btn.disabled=false; $('bBtT').textContent='';
+  const el=$('bBtOut');
+  if(r.error){ el.innerHTML='<div class="empty down">'+esc(r.error)+'</div>'; return; }
+  const d=t=>new Date(t*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'2-digit',timeZone:'Asia/Kolkata'});
+  const per=Object.entries(r.per_trigger||{}).sort((a,b)=>b[1].pnl-a[1].pnl).map(([id,s])=>`<tr><td class="tl">${esc(s.name)}</td><td>${s.trades}</td><td>${Math.round(100*s.wins/s.trades)}%</td><td class="${sign(s.avg_r)}">${s.avg_r}</td><td class="${sign(s.pnl)}">${rsS(s.pnl)}</td></tr>`).join('');
+  const last=(r.last||[]).slice().reverse().map(t=>`<tr><td class="tl">${d(t.t_out)}</td><td class="tl">${esc(catN(t.trig))}</td><td class="${t.side>0?'up':'down'}">${t.side>0?'LONG':'SHORT'}</td><td>${f2.format(t.entry)}</td><td>${f2.format(t.exit)}</td><td class="${sign(t.r)}">${t.r}R</td><td class="${sign(t.pnl)}">${rsS(t.pnl)}</td><td class="tl dim">${esc(t.why)}</td></tr>`).join('');
+  const verdict=!r.trades?'No trade would have been taken with these settings on this history. Try another timeframe or lower the minimum confidence.':
+    r.net>0&&(r.profit_factor||0)>=1.2?'These rules made money on this history. Past results don\'t guarantee future ones, so try it in Demo next.':
+    r.net>0?'Only marginally profitable on this history: a thin edge.':'These rules lost money on this symbol and timeframe. Try another timeframe, other pattern families, or "Learn from history".';
+  el.innerHTML=`<div class="snapchips">${[['Period',r.from?d(r.from)+' – '+d(r.to):'–',''],['Trades',r.trades,''],['Win rate',r.win_rate+'%',''],['Net P&L',rsS(r.net)+' ('+(r.net_pct>0?'+':'')+r.net_pct+'%)',sign(r.net)],
+      ['Profit factor',r.profit_factor??'–',(r.profit_factor||0)>=1?'up':'down'],['Avg R',r.avg_r,sign(r.avg_r)],['Max drawdown',r.max_dd_pct+'%','down']].map(([n,v,c])=>`<div class="chip"><span>${n}</span><b class="${c}">${v}</b></div>`).join('')}</div>
+    <div style="padding:10px 14px;font-size:12.5px" class="${r.net>0?'up':'mut'}">${verdict}</div>
+    ${per?`<table class="vt" style="width:100%"><thead><tr><th class="tl">Pattern</th><th>Trades</th><th>Wins</th><th>Avg R</th><th>P&amp;L</th></tr></thead><tbody>${per}</tbody></table>`:''}
+    ${last?`<div class="card-h" style="border-top:1px solid var(--line)"><h2>Last trades</h2></div><div style="overflow:auto"><table class="vt" style="width:100%"><thead><tr><th class="tl">Exit</th><th class="tl">Pattern</th><th>Side</th><th>Entry</th><th>Exit</th><th>R</th><th>P&amp;L</th><th class="tl">Why</th></tr></thead><tbody>${last}</tbody></table></div>`:''}`;
+};
+
+/* ---- history ---- */
+async function botHist(){
+  const mode=BOT.mode; bHistMode=mode;
+  const r=await fetch('/api/trade/history?mode='+mode+'&limit=100').then(r=>r.json()).catch(e=>({error:e.message}));
+  if(bHistMode!==mode) return;
+  if(r.error){ $('bHist').innerHTML=`<tr><td colspan="8" class="empty">${esc(r.error)}</td></tr>`; return; }
+  const L=r.trades||[], tot=L.reduce((a,t)=>a+(t.pnl||0),0), w=L.filter(t=>t.pnl>0).length;
+  $('bHistS').innerHTML=L.length?`${mode} · ${L.length} trades · ${Math.round(100*w/L.length)}% wins · <b class="${sign(tot)}">${rsS(tot)}</b>`:mode;
+  $('bHist').innerHTML=L.length?L.map(t=>`<tr><td class="tl dim">${new Date(t.exit_ts*1000).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'})}</td>
+    <td class="tl">${esc(t.symbol)} <span class="dim">${esc(t.tf||'')}</span></td><td class="${t.side==='LONG'?'up':'down'}">${t.side}</td><td>${t.qty}</td><td>${f2.format(t.entry_px)}</td><td>${f2.format(t.exit_px)}</td>
+    <td class="${sign(t.pnl)}"><b>${rsS(t.pnl)}</b>${t.r!=null?` <span class="dim">${t.r}R</span>`:''}</td><td class="tl dim" title="${esc(catN(t.trig||''))}">${esc(t.reason)}</td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty">No closed trades yet in '+mode+' mode.</td></tr>';
+}
+$('bHistR').onclick=botHist;
+function botOpen(){ if(!BOT.loaded) return; botSym(); botSigRender(); botRender(); botHist(); if(BCFG.k&&(!bSig||bSig.error)) botAnalyze(); }
+
 /* =================== boot =================== */
 setInterval(()=>{ $('clock').textContent=tf.format(new Date()); $('lag').textContent=lagAvg==null?'–':Math.round(lagAvg)+' ms'; },250);
 show(PAGES.includes(location.hash.slice(1))?location.hash.slice(1):store.get('page','watch'));
-connect(); loadFno(); loadNews(); requestAnimationFrame(frame);
+connect(); loadFno(); loadNews(); botLoad(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

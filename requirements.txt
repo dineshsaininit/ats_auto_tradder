@@ -7,3 +7,5 @@ uvicorn[standard]
 python-dotenv
 requests
 orjson
+psycopg[binary]
+psycopg_pool

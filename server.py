@@ -49,6 +49,9 @@ logzero.loglevel(logging.CRITICAL)  # SmartApi logs the PIN in plain text on log
 
 import ai  # noqa: E402  (reads model overrides from .env)
 import news  # noqa: E402
+import db as dbmod  # noqa: E402
+import strategies  # noqa: E402
+import trader as tradermod  # noqa: E402
 
 API_KEY = os.getenv("ANGEL_API_KEY", "").strip()
 CLIENT_CODE = os.getenv("ANGEL_CLIENT_CODE", "").strip()
@@ -143,6 +146,7 @@ class State:
 S = State()
 LOOP: asyncio.AbstractEventLoop | None = None
 CLIENTS: set["Client"] = set()
+TRADER = None   # auto trader (set up in init_trader)
 
 
 class Client:
@@ -217,6 +221,11 @@ def desired_keys():
     with S.lock:
         keys = [key_of(w["exch"], w["token"]) for w in S.watchlist]
     seen = set(keys)
+    bot_keys = TRADER.keys() if TRADER else set()
+    for k in bot_keys:                     # running bots must keep their feed even with no browser open
+        if k not in seen:
+            seen.add(k)
+            keys.append(k)
     for view in [c.view for c in list(CLIENTS)] + [S.ai_view]:
         for k in view:
             if k not in seen:
@@ -379,15 +388,18 @@ def _exp(s):
 
 def index_scrips():
     raw = json.loads(SCRIP_FILE.read_text(encoding="utf-8"))
-    idx, eq, fno = [], {}, {}
+    idx, eq, fno, meta = [], {}, {}, {}
     today = datetime.now().date()
     for s in raw:
         seg = s.get("exch_seg")
         if seg not in EXCH_TYPE:
             continue
         sym, name, itype = s.get("symbol", ""), s.get("name") or "", s.get("instrumenttype", "")
+        lot_ = int(float(s.get("lotsize") or 1) or 1)
         idx.append({"exch": EXCH_TYPE[seg], "seg": seg, "token": s.get("token"), "symbol": sym, "name": name,
-                    "itype": itype, "expiry": s.get("expiry", ""), "_u": sym.upper(), "_n": name.upper()})
+                    "itype": itype, "expiry": s.get("expiry", ""), "lot": lot_, "_u": sym.upper(), "_n": name.upper()})
+        meta[f"{EXCH_TYPE[seg]}:{s.get('token')}"] = {"symbol": sym, "name": name, "exch": EXCH_TYPE[seg], "seg": seg,
+                                                     "itype": itype, "lot": lot_}
         if seg == "NSE" and sym.endswith("-EQ"):
             eq[name] = (1, s["token"], sym)
         # Index F&O: NFO for NSE indices, BFO for SENSEX/BANKEX. Stock F&O: NFO only.
@@ -417,6 +429,7 @@ def index_scrips():
     S.scrips = idx
     S.fno = fno
     S.eq = eq
+    S.meta = meta
     S.scrip_status = f"{len(idx):,} instruments"
     print(f"[scrip] loaded {len(idx):,} instruments, {len(fno)} F&O underlyings", flush=True)
 
@@ -450,6 +463,7 @@ def search(q, limit=30):
 async def lifespan(app):
     global LOOP
     LOOP = asyncio.get_running_loop()
+    init_trader()
     threading.Thread(target=feed_thread, daemon=True, name="smartapi-feed").start()
     threading.Thread(target=load_scrips, daemon=True, name="scrip-loader").start()
 
@@ -494,11 +508,11 @@ _candle_last = [0.0]
 _candle_cache = {}
 
 
-def fetch_candles(k, tf):
+def fetch_candles(k, tf, fresh=False):
     from datetime import timedelta
     interval, secs, days = TF[tf]
     hit = _candle_cache.get((k, tf))
-    if hit and time.time() - hit[0] < 20:
+    if hit and time.time() - hit[0] < (3 if fresh else 20):
         return hit[1]
     api = getattr(S, "api", None)
     if api is None:
@@ -508,14 +522,27 @@ def fetch_candles(k, tf):
     params = {"exchange": EXCH_STR.get(exch, "NSE"), "symboltoken": token, "interval": interval,
               "fromdate": (now - timedelta(days=days)).strftime("%Y-%m-%d 09:00"),
               "todate": now.strftime("%Y-%m-%d %H:%M")}
-    with _candle_lock:                       # Angel allows ~3 historical calls/sec
-        wait = 0.35 - (time.time() - _candle_last[0])
-        if wait > 0:
-            time.sleep(wait)
-        res = api.getCandleData(params)
-        _candle_last[0] = time.time()
-    if not res or not res.get("status"):
-        raise RuntimeError((res or {}).get("message") or "candle request failed")
+    res, err = None, None
+    for attempt in range(3):
+        with _candle_lock:                   # Angel allows ~3 historical calls/sec (and bans bursts for a while)
+            wait = 0.5 - (time.time() - _candle_last[0])
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                res = api.getCandleData(params)
+                err = None if res and res.get("status") else ((res or {}).get("message") or "candle request failed")
+            except Exception as e:      # SmartAPI raises on its plain-text "exceeding access rate" reply
+                res, err = None, str(e)
+            _candle_last[0] = time.time()
+        if not err:
+            break
+        if "rate" not in err.lower() and "access" not in err.lower():
+            break
+        time.sleep(1.5 * (attempt + 1))
+    if err:
+        if hit:                              # serve the last good copy rather than failing the bot/page
+            return hit[1]
+        raise RuntimeError("Angel One rate limit - try again in a few seconds" if "rate" in err.lower() else err)
     bars = []
     for ts, o, h, l, c, v in res.get("data") or []:
         t = int(datetime.fromisoformat(ts).timestamp())   # exchange time with +05:30 offset -> UTC epoch
@@ -679,6 +706,118 @@ async def ai_ask(body: dict = Body(...)):
 @app.post("/api/ai/consensus")
 async def ai_consensus(body: dict = Body(...)):
     return {"consensus": ai.consensus(body.get("results", []))}
+
+
+# --------------------------------------------------------------------------- auto trader
+def _meta(k):
+    m = dict(getattr(S, "meta", {}).get(k) or {})
+    if not m:
+        with S.lock:
+            w = next((w for w in S.watchlist if key_of(w["exch"], w["token"]) == k), None)
+        e, _ = split_key(k)
+        m = {"symbol": (w or {}).get("symbol") or k, "exch": e, "itype": "", "lot": 1}
+    return m
+
+
+def _trader_bars(k, tf, fresh=False):
+    return fetch_candles(k, tf, fresh)
+
+
+class _Ctx:
+    get_tick = staticmethod(lambda k: S.ticks.get(k))
+    get_bars = staticmethod(_trader_bars)
+    meta = staticmethod(_meta)
+    api = staticmethod(lambda: getattr(S, "api", None))
+    broadcast = staticmethod(broadcast)
+    feed_live = staticmethod(lambda: S.connected)
+    on_keys_changed = staticmethod(lambda: threading.Thread(target=sync_subscriptions, daemon=True).start())
+
+
+def init_trader():
+    global TRADER
+    store = dbmod.DB(os.getenv("DATABASE_URL", ""), DATA / "trader.sqlite3").open()
+    TRADER = tradermod.Trader(store, _Ctx).load()
+
+
+def _err(e, code=400):
+    return JSONResponse({"error": str(e)}, status_code=code)
+
+
+@app.get("/api/trade/state")
+async def trade_state():
+    return await asyncio.to_thread(TRADER.state)
+
+
+@app.post("/api/trade/mode")
+async def trade_mode(body: dict = Body(...)):
+    try:
+        return await asyncio.to_thread(TRADER.set_mode, body.get("mode"), str(body.get("confirm", "")))
+    except ValueError as e:
+        return _err(e)
+
+
+@app.post("/api/trade/wallet/reset")
+async def trade_reset(body: dict = Body(...)):
+    try:
+        return await asyncio.to_thread(TRADER.reset_wallet, body.get("capital", 100000))
+    except (ValueError, TypeError) as e:
+        return _err(e)
+
+
+@app.post("/api/trade/analyze")
+async def trade_analyze(body: dict = Body(...)):
+    k, tf = str(body.get("k", "")), body.get("tf", "5m")
+    if ":" not in k or tf not in TF:
+        return _err("pick a symbol and timeframe")
+    await _ensure([k], wait=2.0)
+    try:
+        return await asyncio.to_thread(TRADER.analyze, k, tf, body.get("params"))
+    except Exception as e:
+        return _err(e, 502)
+
+
+@app.post("/api/trade/backtest")
+async def trade_backtest(body: dict = Body(...)):
+    k, tf = str(body.get("k", "")), body.get("tf", "5m")
+    if ":" not in k or tf not in TF:
+        return _err("pick a symbol and timeframe")
+    try:
+        return await asyncio.to_thread(TRADER.backtest, k, tf, body.get("params"), float(body.get("risk_pct", 1)),
+                                       body.get("product", "INTRADAY"))
+    except Exception as e:
+        return _err(e, 502)
+
+
+@app.post("/api/trade/start")
+async def trade_start(body: dict = Body(...)):
+    try:
+        if _meta(str(body.get("k", ""))).get("itype") == "AMXIDX":
+            raise ValueError("An index itself can't be bought - pick its future (e.g. NIFTY FUT) or a stock")
+        return await asyncio.to_thread(TRADER.start, body)
+    except Exception as e:
+        return _err(e)
+
+
+@app.post("/api/trade/cancel")
+async def trade_cancel(body: dict = Body(...)):
+    try:
+        return await asyncio.to_thread(TRADER.cancel, str(body.get("id")))
+    except ValueError as e:
+        return _err(e)
+
+
+@app.post("/api/trade/dismiss")
+async def trade_dismiss(body: dict = Body(...)):
+    await asyncio.to_thread(TRADER.dismiss, str(body.get("id")))
+    return {"ok": True}
+
+
+@app.get("/api/trade/history")
+async def trade_history(mode: str = "demo", limit: int = 100):
+    try:
+        return {"trades": await asyncio.to_thread(TRADER.history, mode, min(limit, 500))}
+    except Exception as e:
+        return _err(e, 502)
 
 
 @app.websocket("/ws")
