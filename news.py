@@ -187,6 +187,59 @@ class NewsHub:
     def latest(self, limit=300):
         return sorted(self.items.values(), key=lambda x: -x["ts"])[:limit]
 
+    # ---------------------------------------------------------------- news weight for the auto trader
+    IMPACT_W = {"high": 1.0, "medium": 0.55, "low": 0.2}
+
+    def score(self, symbol, daily=False, now=None):
+        """Time-decayed news sentiment for one NSE symbol, in -1..+1.
+
+        Research basis (Tetlock 2007; Heston & Sinha 2017): news predicts returns for about a day
+        to a week, and negative news keeps weighing on prices far longer than positive news helps.
+        So every AI-rated headline counts as sentiment x impact x 0.5^(age / half-life), with a
+        half-life of 24 h for intraday decisions (72 h on daily candles), doubled for negative news.
+        Headlines naming the stock count fully; index / big macro headlines count 25% as market mood.
+        """
+        import math as _m
+        now = now or time.time()
+        sym = (symbol or "").upper().replace("-EQ", "")
+        hl_pos = 72.0 if daily else 24.0
+        fresh_h = 24.0 if daily else 6.0
+        direct = mood = 0.0
+        heads, veto_buy, veto_sell, n_direct = [], None, None, 0
+        for it in list(self.items.values()):
+            a = it.get("ai")
+            if not a or a.get("sentiment") not in ("positive", "negative"):
+                continue
+            age = (now - float(it.get("ts") or now)) / 3600
+            if age < -1 or age > 24 * 10:
+                continue
+            age = max(0.0, age)
+            sg = 1 if a["sentiment"] == "positive" else -1
+            w = self.IMPACT_W.get(a.get("impact"), 0.2) * 0.5 ** (age / (hl_pos if sg > 0 else 2 * hl_pos))
+            syms = {str(x).upper() for x in (a.get("stocks") or [])} | {str(x).upper() for x in (it.get("symbols") or [])}
+            if sym and sym in syms:
+                direct += sg * w
+                n_direct += 1
+                heads.append({"title": it["title"][:160], "sentiment": a["sentiment"], "impact": a.get("impact"),
+                              "age_h": round(age, 1), "why": a.get("why", "")[:160], "source": it.get("source"), "w": round(sg * w, 3)})
+                if a.get("impact") == "high" and age <= fresh_h:
+                    if sg < 0 and not veto_buy:
+                        veto_buy = it["title"][:140]
+                    if sg > 0 and not veto_sell:
+                        veto_sell = it["title"][:140]
+            elif it.get("indices") or (not syms and a.get("impact") == "high"):
+                mood += 0.25 * sg * w
+        total = direct + max(-0.5, min(0.5, mood))
+        heads.sort(key=lambda h: -abs(h["w"]))
+        sc = _m.tanh(total)
+        if not n_direct and abs(mood) < 0.05:
+            return {"score": 0.0, "n": 0, "headlines": [], "veto_buy": None, "veto_sell": None, "why": "no recent rated news"}
+        why = (f"{n_direct} headline{'s' if n_direct != 1 else ''} on {sym}" if n_direct else "no stock-specific news") +               (f", market mood {'+' if mood >= 0 else ''}{mood:.2f}" if abs(mood) >= 0.05 else "")
+        if heads:
+            why += f"; strongest: {heads[0]['sentiment']} ({heads[0]['impact']}, {heads[0]['age_h']:.0f}h ago)"
+        return {"score": round(sc, 3), "n": n_direct, "mood": round(mood, 3), "headlines": heads[:5],
+                "veto_buy": veto_buy, "veto_sell": veto_sell, "why": why}
+
     # ---------------------------------------------------------------- AI impact
     PROMPT = """You are an Indian stock-market news analyst. For EACH news item below, judge the likely
 short-term price impact on the Indian stocks/indices it concerns. Reply with ONE JSON object:

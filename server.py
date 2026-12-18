@@ -523,9 +523,9 @@ def fetch_candles(k, tf, fresh=False):
               "fromdate": (now - timedelta(days=days)).strftime("%Y-%m-%d 09:00"),
               "todate": now.strftime("%Y-%m-%d %H:%M")}
     res, err = None, None
-    for attempt in range(3):
-        with _candle_lock:                   # Angel allows ~3 historical calls/sec (and bans bursts for a while)
-            wait = 0.5 - (time.time() - _candle_last[0])
+    for attempt in range(5):
+        with _candle_lock:                   # Angel allows ~3 historical calls/sec and caps calls per minute
+            wait = 0.7 - (time.time() - _candle_last[0])
             if wait > 0:
                 time.sleep(wait)
             try:
@@ -538,7 +538,8 @@ def fetch_candles(k, tf, fresh=False):
             break
         if "rate" not in err.lower() and "access" not in err.lower():
             break
-        time.sleep(1.5 * (attempt + 1))
+        if attempt < 4:
+            time.sleep(2.0 * (attempt + 1))  # 2, 4, 6, 8 s: rides out a busy minute (e.g. a 50-stock run)
     if err:
         if hit:                              # serve the last good copy rather than failing the bot/page
             return hit[1]
@@ -731,6 +732,7 @@ class _Ctx:
     broadcast = staticmethod(broadcast)
     feed_live = staticmethod(lambda: S.connected)
     on_keys_changed = staticmethod(lambda: threading.Thread(target=sync_subscriptions, daemon=True).start())
+    news = staticmethod(lambda k, daily=False: NEWS.score(_meta(k).get("name") or _meta(k).get("symbol") or "", daily))
 
 
 def init_trader():
@@ -782,8 +784,11 @@ async def trade_backtest(body: dict = Body(...)):
     if ":" not in k or tf not in TF:
         return _err("pick a symbol and timeframe")
     try:
+        sizing = body.get("sizing") or "risk"
         return await asyncio.to_thread(TRADER.backtest, k, tf, body.get("params"), float(body.get("risk_pct", 1)),
-                                       body.get("product", "INTRADAY"))
+                                       body.get("product", "INTRADAY"),
+                                       float(body.get("amount") or 0) or None if sizing == "amount" else None,
+                                       int(body.get("qty") or 0) or None if sizing == "qty" else None)
     except Exception as e:
         return _err(e, 502)
 
@@ -804,6 +809,111 @@ async def trade_cancel(body: dict = Body(...)):
         return await asyncio.to_thread(TRADER.cancel, str(body.get("id")))
     except ValueError as e:
         return _err(e)
+
+
+@app.post("/api/trade/enter_now")
+async def trade_enter_now(body: dict = Body(...)):
+    try:
+        return await asyncio.to_thread(TRADER.enter_now, str(body.get("id")))
+    except Exception as e:
+        return _err(e)
+
+
+@app.post("/api/trade/ai_review")
+async def trade_ai_review(body: dict = Body(...)):
+    k, tf = str(body.get("k", "")), body.get("tf", "15m")
+    if ":" not in k or tf not in TF:
+        return _err("pick a symbol and timeframe")
+    try:
+        return await asyncio.to_thread(TRADER.ai_review, k, tf, body.get("params"))
+    except ValueError as e:
+        return _err(e)
+    except Exception as e:
+        return _err(ai.friendly("claude", str(e)), 502)
+
+
+# ready-made lists for multi-stock runs (index members change - the list stays editable in the UI)
+UNIVERSES = {
+    "nifty50": ["ADANIENT", "ADANIPORTS", "APOLLOHOSP", "ASIANPAINT", "AXISBANK", "BAJAJ-AUTO", "BAJFINANCE", "BAJAJFINSV",
+                "BEL", "BHARTIARTL", "CIPLA", "COALINDIA", "DRREDDY", "EICHERMOT", "ETERNAL", "GRASIM", "HCLTECH", "HDFCBANK",
+                "HDFCLIFE", "HINDALCO", "HINDUNILVR", "ICICIBANK", "INDIGO", "INFY", "ITC", "JIOFIN", "JSWSTEEL", "KOTAKBANK",
+                "LT", "M&M", "MARUTI", "MAXHEALTH", "NESTLEIND", "NTPC", "ONGC", "POWERGRID", "RELIANCE", "SBILIFE", "SBIN",
+                "SHRIRAMFIN", "SUNPHARMA", "TATACONSUM", "TMPV", "TATASTEEL", "TCS", "TECHM", "TITAN", "TRENT", "ULTRACEMCO", "WIPRO"],
+    "banknifty": ["HDFCBANK", "ICICIBANK", "SBIN", "KOTAKBANK", "AXISBANK", "INDUSINDBK", "BANKBARODA", "PNB", "AUBANK",
+                  "FEDERALBNK", "IDFCFIRSTB", "CANBK"],
+    "it": ["TCS", "INFY", "HCLTECH", "WIPRO", "TECHM", "LTIM", "PERSISTENT", "COFORGE", "MPHASIS", "OFSS"],
+}
+
+
+def _resolve_names(names):
+    eq = getattr(S, "eq", None) or {}            # filled once the instrument master has loaded
+    keys, unknown = [], []
+    for n in names:
+        n = str(n).strip().upper()
+        if not n:
+            continue
+        hit = eq.get(n) or eq.get(n[:-3] if n.endswith("-EQ") else n)
+        if hit:
+            keys.append(f"{hit[0]}:{hit[1]}")
+        else:
+            unknown.append(n)
+    return keys, unknown
+
+
+@app.get("/api/trade/universes")
+async def trade_universes():
+    return {"universes": UNIVERSES}
+
+
+@app.post("/api/trade/fleet/start")
+async def trade_fleet_start(body: dict = Body(...)):
+    keys = [str(k) for k in (body.get("keys") or []) if ":" in str(k)]
+    k2, unknown = _resolve_names(body.get("names") or [])
+    keys = [k for k in dict.fromkeys(keys + k2) if _meta(k).get("itype") != "AMXIDX"]
+    if not keys:
+        return _err("None of those symbols were found" + (f": {', '.join(unknown[:10])}" if unknown else ""))
+    cfg = {kk: v for kk, v in body.items() if kk not in ("keys", "names")}
+    try:
+        f = await asyncio.to_thread(TRADER.start_fleet, keys, cfg)
+    except ValueError as e:
+        return _err(e)
+    return {"fleet": f, "unknown": unknown, "count": len(keys)}
+
+
+@app.post("/api/trade/fleet/stop")
+async def trade_fleet_stop(body: dict = Body(...)):
+    try:
+        return await asyncio.to_thread(TRADER.stop_fleet, str(body.get("id")), bool(body.get("close")))
+    except ValueError as e:
+        return _err(e)
+
+
+@app.post("/api/trade/optimize")
+async def trade_optimize(body: dict = Body(...)):
+    k = str(body.get("k", ""))
+    if ":" not in k:
+        return _err("pick a symbol first")
+    sizing = {"amount": float(body.get("amount") or 0) or None if body.get("sizing") == "amount" else None,
+              "qty": int(body.get("qty") or 0) or None if body.get("sizing") == "qty" else None,
+              "risk_pct": float(body.get("risk_pct") or 1)}
+    try:
+        return await asyncio.to_thread(TRADER.optimize, k, body.get("product", "INTRADAY"), body.get("params"), sizing)
+    except Exception as e:
+        return _err(e, 502)
+
+
+@app.post("/api/trade/scan")
+async def trade_scan(body: dict = Body(...)):
+    tf = body.get("tf", "15m")
+    keys = [str(k) for k in (body.get("keys") or []) if ":" in str(k)]
+    keys = [k for k in dict.fromkeys(keys) if _meta(k).get("itype") != "AMXIDX"][:40]
+    if tf not in TF or not keys:
+        return _err("add some stocks to your watchlist (or pick a symbol) to scan")
+    await _ensure(keys, wait=1.0)
+    try:
+        return {"tf": tf, "results": await asyncio.to_thread(TRADER.scan, keys, tf, body.get("params"))}
+    except Exception as e:
+        return _err(e, 502)
 
 
 @app.post("/api/trade/dismiss")

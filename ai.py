@@ -5,6 +5,7 @@ providers in parallel, and merges their answers into a consensus.
 Providers (keys read from .env):
   gemini  -> GOOGLE_API_KEY
   groq    -> GROQ_API_KEY
+  claude  -> ANTHROPIC_API_KEY  (calls go through claude_ai.py, the official Anthropic SDK)
 
 Model names can be overridden in .env: GEMINI_MODEL, GROQ_MODEL.
 This is decision support, not financial advice. Nothing here places orders.
@@ -18,7 +19,10 @@ import time
 
 import requests
 
+import claude_ai  # noqa: E402
+
 PROVIDERS = {
+    "claude": {"label": "Anthropic Claude", "env": "ANTHROPIC_API_KEY", "models": [claude_ai.MODEL]},
     "gemini": {"label": "Google Gemini", "env": "GOOGLE_API_KEY",
                "models": [os.getenv("GEMINI_MODEL") or "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-latest"]},
     "groq": {"label": "Groq", "env": "GROQ_API_KEY", "url": "https://api.groq.com/openai/v1/chat/completions",
@@ -267,6 +271,10 @@ def _gemini(p, key, model, system, user):
     return "".join(part.get("text", "") for part in cand[0].get("content", {}).get("parts", []))
 
 
+def _claude(p, key, model, system, user):
+    return claude_ai.complete(system, user, effort="medium", model=model)[0]
+
+
 def ask(provider, snap, risk="moderate", horizon="intraday", question=""):
     p = PROVIDERS[provider]
     key = os.getenv(p["env"])
@@ -277,7 +285,7 @@ def ask(provider, snap, risk="moderate", horizon="intraday", question=""):
     for model in dict.fromkeys(p["models"]):          # try preferred model, then fallbacks
         t0 = time.time()
         try:
-            fn = _gemini if provider == "gemini" else _openai_style
+            fn = _gemini if provider == "gemini" else _claude if provider == "claude" else _openai_style
             text = fn(p, key, model, SYSTEM, user)
             out = _extract_json(text)
             return {"provider": provider, "label": p["label"], "model": model,

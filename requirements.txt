@@ -9,3 +9,5 @@ requests
 orjson
 psycopg[binary]
 psycopg_pool
+anthropic>=2.21
+brotli>=1.2
