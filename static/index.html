@@ -458,7 +458,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
                 <label class="fld" title="0 = use the pattern's own stop"><span>Stop-loss % (0 = auto)</span><input id="bSl" type="number" min="0" max="20" step="0.1" value="0"></label>
                 <label class="fld" title="0 = use the pattern's measured-move target"><span>Target % (0 = auto)</span><input id="bTp" type="number" min="0" max="100" step="0.1" value="0"></label>
                 <label class="fld" title="How many buy→sell cycles to run back to back. 1 = stop after one trade (press BUY_SELL again)"><span>Repeat cycles</span><input id="bCyc" type="number" min="1" max="50" step="1" value="1"></label>
-                <div class="fld"><span>Strictness</span><div class="seg" id="bPreset"><button data-v="safe">Conservative</button><button data-v="bal">Balanced</button><button data-v="aggr">Active</button></div></div>
+                <div class="fld"><span>Strictness</span><div class="seg" id="bPreset"><button data-v="safe">Conservative</button><button data-v="bal">Balanced</button><button data-v="aggr">Active</button><button data-v="ultra" title="Confidence 80%+, reward:risk 2.5+, and expected profit after charges of at least +0.3R. Very few trades.">Very strict 80%</button></div></div>
                 <label class="fld"><span>Min confidence %</span><input id="bConf" type="number" min="20" max="95" step="1" value="50"></label>
                 <label class="fld"><span>Min reward : risk</span><input id="bRR" type="number" min="1" max="5" step="0.1" value="1.5"></label>
               </div>
@@ -1651,7 +1651,7 @@ const BOT={mode:'demo',wallet:{},bots:[],catalogue:{},groups:{},defaults:{},real
 const BCFG=Object.assign({k:null,sym:null,tf:'15m',product:'INTRADAY',dir:'long',risk_pct:1,max_capital:0,qty:1,min_conf:50,min_rr:1.5,
   learn:true,trail:true,volume_confirm:true,require_trend:true,news_veto:true,ai_confirm:false,cooldown_bars:2,max_losses:3,uni:'nifty50',fmax:5,fcyc:10,flist:'',offhours:false,groups:null,bias:null,sizing:'amount',amount:1000,sl_pct:0,tp_pct:0,cycles:1,off:[],preset:'bal'},store.get('bot.cfg',{}));
 if(store.get('bot.v',0)<4){ BCFG.min_conf=Math.min(BCFG.min_conf,50); BCFG.groups=null; BCFG.bias=null; store.set('bot.v',4); }
-const PRESETS={safe:{min_conf:65,min_rr:2},bal:{min_conf:50,min_rr:1.5},aggr:{min_conf:40,min_rr:1.2}};
+const PRESETS={safe:{min_conf:65,min_rr:2,min_er:0},bal:{min_conf:50,min_rr:1.5,min_er:0},aggr:{min_conf:40,min_rr:1.2,min_er:0},ultra:{min_conf:80,min_rr:2.5,min_er:0.3}};
 const BACTIVE=['armed','entering','open','exiting'];
 const BG_NAMES={chart:'Chart patterns (double/triple top-bottom, H&S, triangles, rectangles, cup & handle, flags, wedges)',breakout:'Breakouts (10/55-bar, gaps, NR4, volatility squeeze, opening range)',candles:'Candlesticks (hammer, engulfing, stars, soldiers/crows, harami, kicker, three methods…)',crosses:'Crossovers (golden/death cross, EMA, MACD)',momentum:'Oscillators (RSI, divergences, stochastic, CCI, Bollinger re-entry)',trend:'Trend entries (Supertrend, Parabolic SAR, Ichimoku, EMA pullback, VWAP)'};
 const BG_SHORT={chart:'Chart patterns',breakout:'Breakouts',candles:'Candlesticks',crosses:'Crossovers',momentum:'Oscillators',trend:'Trend entries',smc:'Smart money',volume:'Volume',levels:'Pivots & Fibonacci'};
@@ -1718,7 +1718,7 @@ function botReadForm(){
   bSave();
 }
 function botParams(){ return {groups:BCFG.groups,bias:BCFG.bias,min_conf:BCFG.min_conf,min_rr:BCFG.min_rr,allow_short:BCFG.dir==='both',volume_confirm:BCFG.volume_confirm,require_trend:BCFG.require_trend!==false,news_veto:BCFG.news_veto!==false,
-  sl_pct:BCFG.sl_pct||0,tp_pct:BCFG.tp_pct||0,disabled:BCFG.off||[]}; }
+  sl_pct:BCFG.sl_pct||0,tp_pct:BCFG.tp_pct||0,disabled:BCFG.off||[],min_er:BCFG.min_er||0}; }
 function botSizeUI(){
   document.querySelectorAll('#p-bot [data-sz]').forEach(e=>e.hidden=e.dataset.sz!==BCFG.sizing);
   const t=BCFG.k&&T[BCFG.k], px=t?.ltp;
@@ -1733,7 +1733,7 @@ $('bSizing').addEventListener('click',e=>{ const b=e.target.closest('button'); i
 $('bPreset').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; BCFG.preset=b.dataset.v; Object.assign(BCFG,PRESETS[b.dataset.v]);
   segSet('bPreset',b.dataset.v); $('bConf').value=BCFG.min_conf; $('bRR').value=BCFG.min_rr; bSave(); botAnalyze(); });
 ['bAmt','bQty','bSl','bTp','bCyc'].forEach(id=>$(id).addEventListener('input',()=>{ botReadForm(); botSizeUI(); }));
-['bConf','bRR'].forEach(id=>$(id).addEventListener('input',()=>{ BCFG.preset=''; segSet('bPreset',''); }));
+['bConf','bRR'].forEach(id=>$(id).addEventListener('input',()=>{ BCFG.preset=''; BCFG.min_er=0; segSet('bPreset',''); }));
 
 /* ---- pattern library ---- */
 let bLibStats={};

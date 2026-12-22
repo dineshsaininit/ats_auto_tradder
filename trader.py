@@ -255,7 +255,7 @@ class Trader:
         seg = self._segment(m)
         product = "DELIVERY" if cfg.get("product") == "DELIVERY" else "INTRADAY"
         params = {kk: cfg[kk] for kk in ("groups", "bias", "min_conf", "min_rr", "allow_short", "volume_confirm", "sl_pct", "tp_pct",
-                                         "carry", "require_trend") if kk in cfg}
+                                         "carry", "require_trend", "min_er") if kk in cfg}
         user_off = [x for x in (cfg.get("disabled") or []) if x in stg.CATALOGUE]
         params["disabled"] = list(user_off)
         params["min_conf"] = float(params.get("min_conf", stg.DEFAULTS["min_conf"]))
@@ -661,7 +661,7 @@ class Trader:
             b["signal"]["er"] = er
             if b.get("fleet"):
                 self._queue_candidate(b, sig)
-            elif er <= 0:
+            elif er <= self._min_er(b):
                 b["msg"] = f"Signal found, but expected profit after charges is {er:+.2f}R - skipped, still watching"
                 self._ev(b, b["msg"])
             else:
@@ -765,9 +765,15 @@ class Trader:
             er += 0.2 * float(nw)
         return round(er, 3)
 
+    def _min_er(self, b):
+        try:
+            return max(0.0, float((b.get("params") or {}).get("min_er") or 0))
+        except (TypeError, ValueError):
+            return 0.0
+
     def _queue_candidate(self, b, sig):
         er = self.expected_r(b, sig)
-        if er <= 0:
+        if er <= self._min_er(b):
             b["msg"] = f"Signal found, but expected profit after charges is {er:+.2f}R - skipped"
             self._ev(b, b["msg"])
             return
