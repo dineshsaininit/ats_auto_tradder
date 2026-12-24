@@ -425,6 +425,9 @@ class Trader:
 
     def _rearm(self, cfg):
         try:
+            if cfg.get("_mode") and cfg["_mode"] != self.mode:
+                print(f"[trader] auto-repeat skipped: bot was {cfg['_mode']}, app is now {self.mode}", flush=True)
+                return
             self.start(cfg)
         except Exception as e:
             print(f"[trader] auto-repeat failed: {e}", flush=True)
@@ -981,10 +984,11 @@ class Trader:
                 hit[2]["pnl"] = round(hit[2]["pnl"] + pnl, 2)
                 hit[2]["trades"] += 1
                 hit[2]["losses"] = hit[2].get("losses", 0) + (1 if pnl < 0 else 0)
-            fleet_live = not b.get("fleet") or self.fleets.get(b["fleet"], {}).get("status", "running") != "stopped"
+            fleet_live = not b.get("fleet") or self.fleets.get(b["fleet"], {}).get("status", "stopped") != "stopped"   # unknown fleet = stopped
             if b.get("cycles_left", 0) > 0 and b.get("cfg") and fleet_live:
                 nxt = dict(b["cfg"], cycles=b["cycles_left"], _cycle=b.get("cycle", 1) + 1, learn=False)
                 nxt["disabled"] = b["params"].get("disabled") or []
+                nxt["_mode"] = b["mode"]                       # a demo bot must never re-arm as a real one
                 if pnl < 0 and b.get("cooldown_bars"):        # freqtrade-style CooldownPeriod
                     nxt["_cooldown_until"] = time.time() + b["cooldown_bars"] * TF_SECS[b["tf"]]
                 self._ev(b, f"Auto-repeat: arming cycle {nxt['_cycle']}")
