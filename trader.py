@@ -466,7 +466,8 @@ class Trader:
         last = range(max(0, S.n - 30), S.n)
         return {
             "symbol": m.get("symbol") or k, "timeframe": tf, "price": S.c[-1],
-            "bot_signal": {"signal": sig.get("signal", "BUY"), "pattern": name(sig.get("primary")), "confidence_pct": sig.get("conf"),
+            "bot_signal": {"direction": "SHORT (sell first, buy back lower)" if sig.get("dir", 1) < 0 else "LONG (buy first, sell higher)",
+                           "signal": sig.get("signal", "BUY"), "pattern": name(sig.get("primary")), "confidence_pct": sig.get("conf"),
                            "entry": sig.get("entry") or sig.get("price"), "stop": sig.get("stop"), "target": sig.get("target"),
                            "reward_risk": sig.get("rr"), "bot_notes": sig.get("reasons") or []},
             "patterns_on_last_bars": [{"pattern": name(t["id"]), "direction": "up" if t["dir"] > 0 else "down",
