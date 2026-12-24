@@ -82,7 +82,8 @@ if ! sudo tailscale status >/dev/null 2>&1; then
   echo "Open the link below on your laptop and log in (Google is fine):"
   sudo tailscale up
 fi
-sudo tailscale serve --bg "$PORT" >/dev/null 2>&1 || sudo tailscale serve --bg --https=443 "http://127.0.0.1:$PORT"
+echo "If a link appears below, open it and click Enable (turns on private HTTPS), then wait."
+sudo tailscale serve --bg "$PORT" || sudo tailscale serve --bg --https=443 "http://127.0.0.1:$PORT" || echo "!! run later: sudo tailscale serve --bg $PORT"
 
 sleep 3
 URL=$(sudo tailscale serve status 2>/dev/null | grep -o 'https://[^ ]*' | head -1)
