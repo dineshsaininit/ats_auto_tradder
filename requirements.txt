@@ -13,3 +13,4 @@ anthropic>=2.21
 brotli>=1.2
 lightgbm>=4.5
 numpy
+pandas

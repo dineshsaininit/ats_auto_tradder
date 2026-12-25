@@ -1,0 +1,12 @@
+RANK TEST (Qlib-style) - horizon 60 days, top 3, 44s
+walk-forward test period 2021-02-22 .. 2026-09-25, 49 stocks
+
+signal                      Rank IC   ICIR  IC>0 days  top-K CAGR  equal-weight  beat mkt
+LightGBM ranker (model)       0.044   0.29        64%       19.0%         17.9%       50%
+12-1 momentum                 0.025   0.10        58%       12.1%         17.9%       50%
+low volatility               -0.051  -0.22        44%        8.8%         17.9%       38%
+1-month reversal              0.061   0.32        63%       17.2%         17.9%       50%
+
+Rank IC: 0 = no skill; Qlib's published LightGBM/Alpha158 benchmark is about 0.04-0.05 (on China A-shares).
+CAGR after delivery charges at ₹3800 per stock, rebalanced every 60 trading days.
+Survivorship bias: only today's NIFTY 50 members, so every long-only number here is flattered.

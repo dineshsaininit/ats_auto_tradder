@@ -860,6 +860,54 @@ def _resolve_names(names):
     return keys, unknown
 
 
+_picks_cache = {"t": 0, "data": None, "busy": False}
+
+
+def _portfolio_picks():
+    from ml import rank as rk
+    keys, _ = _resolve_names(UNIVERSES["nifty50"])
+    hist = {}
+    for name, k in zip(UNIVERSES["nifty50"], keys):
+        try:
+            bars = fetch_candles(k, "1D")
+            if len(bars) > 260:
+                hist[name] = bars
+        except Exception:
+            continue
+    if len(hist) < 20:
+        raise RuntimeError(f"only {len(hist)} stocks loaded - try again in a minute")
+    return rk.picks(hist, top=5)
+
+
+@app.get("/api/portfolio/picks")
+async def portfolio_picks(refresh: int = 0):
+    """Quarterly portfolio idea list (ranker + 1-month reversal), cached 6 h - ~40 s to compute fresh."""
+    c = _picks_cache
+    if c["data"] and not refresh and time.time() - c["t"] < 6 * 3600:
+        return c["data"]
+    if c["busy"]:
+        return {"busy": True, **(c["data"] or {})}
+    c["busy"] = True
+    try:
+        data = await asyncio.to_thread(_portfolio_picks)
+        c.update(t=time.time(), data=data)
+        return data
+    except Exception as e:
+        return _err(e)
+    finally:
+        c["busy"] = False
+
+
+@app.get("/manifest.webmanifest")
+async def manifest():
+    return FileResponse(BASE / "static" / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+async def service_worker():
+    return FileResponse(BASE / "static" / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
 @app.get("/api/trade/universes")
 async def trade_universes():
     return {"universes": UNIVERSES}

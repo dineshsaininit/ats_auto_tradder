@@ -1,0 +1,34 @@
+  block from 2021-02-22: trained on 32522 rows
+  block from 2021-05-28: trained on 35420 rows
+  block from 2021-08-27: trained on 38318 rows
+  block from 2021-11-30: trained on 41220 rows
+  block from 2022-02-28: trained on 44181 rows
+  block from 2022-06-02: trained on 47142 rows
+  block from 2022-09-02: trained on 50103 rows
+  block from 2022-12-05: trained on 53091 rows
+  block from 2023-03-03: trained on 56115 rows
+  block from 2023-06-08: trained on 59139 rows
+  block from 2023-09-07: trained on 62163 rows
+  block from 2023-12-12: trained on 65187 rows
+  block from 2024-03-14: trained on 68211 rows
+  block from 2024-06-20: trained on 71235 rows
+  block from 2024-09-19: trained on 74259 rows
+  block from 2024-12-20: trained on 77299 rows
+  block from 2025-03-21: trained on 80386 rows
+  block from 2025-06-25: trained on 83473 rows
+  block from 2025-09-24: trained on 86560 rows
+  block from 2025-12-26: trained on 89647 rows
+  block from 2026-03-30: trained on 92734 rows
+  block from 2026-07-03: trained on 95821 rows
+RANK TEST (Qlib-style) - horizon 60 days, top 3, 44s
+walk-forward test period 2021-02-22 .. 2026-09-25, 49 stocks
+
+signal                      Rank IC   ICIR  IC>0 days  top-K CAGR  equal-weight  beat mkt
+LightGBM ranker (model)       0.044   0.29        64%       19.0%         17.9%       50%
+12-1 momentum                 0.025   0.10        58%       12.1%         17.9%       50%
+low volatility               -0.051  -0.22        44%        8.8%         17.9%       38%
+1-month reversal              0.061   0.32        63%       17.2%         17.9%       50%
+
+Rank IC: 0 = no skill; Qlib's published LightGBM/Alpha158 benchmark is about 0.04-0.05 (on China A-shares).
+CAGR after delivery charges at ₹3800 per stock, rebalanced every 60 trading days.
+Survivorship bias: only today's NIFTY 50 members, so every long-only number here is flattered.
