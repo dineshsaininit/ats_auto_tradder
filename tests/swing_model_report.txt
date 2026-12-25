@@ -1,0 +1,10 @@
+SWING (Turtle) model - 966 trades replayed in 6s; train 662, test 290 (newest 30%)
+test AUC 0.443 (0.5 = coin flip)
+
+train years: every breakout               662 trades  win  40.5%  avg +1.52% per trade  total ₹35,839
+test years: every breakout                290 trades  win  26.9%  avg -2.18% per trade  total ₹-23,885
+test: model's better half                 145 trades  win  23.4%  avg -2.43% per trade  total ₹-14,239
+test: model's worse half                  145 trades  win  30.3%  avg -1.92% per trade  total ₹-9,646
+test: model's best third                   96 trades  win  21.9%  avg -3.07% per trade  total ₹-13,065
+
+verdict: NOT reliably better than taking every breakout - not saved (better half beats all trades by -0.26% per trade)

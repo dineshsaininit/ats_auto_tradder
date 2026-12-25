@@ -1549,9 +1549,10 @@ def swing_stop(S, i):
 
 
 def _swing_evaluate(S, i, P):
-    """Turtle-style trend entry, the only system here that stayed profitable after Indian charges on 10 years
-    of NIFTY 50 daily data (both halves tested separately): buy a close at a new 55-day high while price is
-    above its 200-day average; stop / exit = close below the 20-day low.  Long only, few trades, long holds."""
+    """Turtle-style trend entry: buy a close at a new 55-day high while price is above its 200-day average;
+    stop / exit = close below the 20-day low.  Long only, few trades, long holds.  On 10 years of NIFTY 50
+    daily data after Indian charges it was profitable overall, but only thanks to strong bull years (2020,
+    2023); it lost in 2018, 2019, 2022 and 2024-2026 (see tests/swing_model_report.txt)."""
     c, atr = S.c[i], S.atr[i] if _ok(S.atr[i]) else None
     b_score, votes = bias(S, i, set(P["bias"]), P.get("news"))
     out = {"signal": "WAIT", "dir": 0, "score": 0.0, "bias": round(b_score, 3), "votes": votes, "triggers": [], "news": P.get("news"),

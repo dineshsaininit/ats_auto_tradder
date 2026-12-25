@@ -1,0 +1,58 @@
+BLIND TEST - 40 random dates, horizon 5 trading days, seed 1, 41s
+data: 49 NIFTY 50 stocks, daily, 2017-12-28 .. 2026-12-24
+
+Each date: model sees only the past, predicts up/down for every stock, then learns the real result.
+
+  1. 2020-09-18  trained on  30176 rows | accuracy  93.5%  (always-up   6.5%, momentum  63.0%) | top-5 picks  -7.04% vs market  -4.94% over 5d
+  2. 2020-10-09  trained on  30820 rows | accuracy  67.4%  (always-up  23.9%, momentum  56.5%) | top-5 picks  -2.03% vs market  -1.73% over 5d
+  3. 2020-11-17  trained on  32062 rows | accuracy  21.7%  (always-up  82.6%, momentum  73.9%) | top-5 picks  +1.47% vs market  +3.66% over 5d
+  4. 2020-11-26  trained on  32384 rows | accuracy  17.4%  (always-up  82.6%, momentum  71.7%) | top-5 picks  +2.97% vs market  +3.74% over 5d
+  5. 2020-12-07  trained on  32660 rows | accuracy  47.8%  (always-up  52.2%, momentum  47.8%) | top-5 picks  -0.53% vs market  +0.55% over 5d
+  6. 2020-12-08  trained on  32706 rows | accuracy  45.7%  (always-up  52.2%, momentum  54.3%) | top-5 picks  +1.07% vs market  +0.85% over 5d
+  7. 2020-12-11  trained on  32844 rows | accuracy  50.0%  (always-up  71.7%, momentum  69.6%) | top-5 picks  +0.29% vs market  +0.93% over 5d
+  8. 2021-03-19  trained on  35926 rows | accuracy  34.8%  (always-up  34.8%, momentum  54.3%) | top-5 picks  -1.55% vs market  -1.40% over 5d
+  9. 2021-06-23  trained on  38824 rows | accuracy  47.8%  (always-up  52.2%, momentum  52.2%) | top-5 picks  -0.63% vs market  +0.28% over 5d
+ 10. 2021-07-16  trained on  39606 rows | accuracy  45.7%  (always-up  56.5%, momentum  65.2%) | top-5 picks  -0.34% vs market  +0.70% over 5d
+ 11. 2021-09-02  trained on  41079 rows | accuracy  59.6%  (always-up  57.4%, momentum  48.9%) | top-5 picks  +1.09% vs market  +0.50% over 5d
+ 12. 2021-10-22  trained on  42677 rows | accuracy  34.0%  (always-up  31.9%, momentum  36.2%) | top-5 picks  +0.24% vs market  -2.02% over 5d
+ 13. 2022-06-07  trained on  49915 rows | accuracy  23.4%  (always-up  10.6%, momentum  46.8%) | top-5 picks  -5.04% vs market  -3.36% over 5d
+ 14. 2022-06-27  trained on  50573 rows | accuracy  59.6%  (always-up  59.6%, momentum  40.4%) | top-5 picks  -1.13% vs market  +0.49% over 5d
+ 15. 2022-07-12  trained on  51090 rows | accuracy  68.1%  (always-up  83.0%, momentum  68.1%) | top-5 picks  +0.24% vs market  +2.43% over 5d
+ 16. 2022-08-01  trained on  51748 rows | accuracy  75.0%  (always-up  75.0%, momentum  70.8%) | top-5 picks  +2.03% vs market  +1.54% over 5d
+ 17. 2022-10-20  trained on  54339 rows | accuracy  29.2%  (always-up  75.0%, momentum  45.8%) | top-5 picks  +0.60% vs market  +1.40% over 5d
+ 18. 2022-11-24  trained on  55443 rows | accuracy  43.8%  (always-up  75.0%, momentum  56.2%) | top-5 picks  +0.27% vs market  +1.68% over 5d
+ 19. 2023-04-28  trained on  60483 rows | accuracy  70.8%  (always-up  85.4%, momentum  79.2%) | top-5 picks  +1.45% vs market  +1.82% over 5d
+ 20. 2023-11-01  trained on  66579 rows | accuracy   8.3%  (always-up  91.7%, momentum  33.3%) | top-5 picks  +1.20% vs market  +2.91% over 5d
+ 21. 2023-11-06  trained on  66723 rows | accuracy  45.8%  (always-up  56.2%, momentum  50.0%) | top-5 picks  +0.08% vs market  +1.02% over 5d
+ 22. 2023-12-04  trained on  67587 rows | accuracy  62.5%  (always-up  62.5%, momentum  64.6%) | top-5 picks  -0.02% vs market  +0.95% over 5d
+ 23. 2024-03-11  trained on  70755 rows | accuracy  41.7%  (always-up  29.2%, momentum  35.4%) | top-5 picks  -1.76% vs market  -2.00% over 5d
+ 24. 2024-04-15  trained on  71811 rows | accuracy  62.5%  (always-up  62.5%, momentum  56.2%) | top-5 picks  -0.84% vs market  +0.92% over 5d
+ 25. 2024-05-24  trained on  73059 rows | accuracy   8.3%  (always-up   8.3%, momentum  37.5%) | top-5 picks  -4.39% vs market  -2.84% over 5d
+ 26. 2024-06-05  trained on  73443 rows | accuracy  29.2%  (always-up  81.2%, momentum  50.0%) | top-5 picks  +2.83% vs market  +3.19% over 5d
+ 27. 2024-08-13  trained on  75699 rows | accuracy  50.0%  (always-up  89.6%, momentum  41.7%) | top-5 picks  +2.96% vs market  +2.79% over 5d
+ 28. 2024-09-27  trained on  77250 rows | accuracy   8.2%  (always-up   6.1%, momentum  20.4%) | top-5 picks  -6.43% vs market  -4.67% over 5d
+ 29. 2024-10-21  trained on  77985 rows | accuracy  36.7%  (always-up  22.4%, momentum  61.2%) | top-5 picks  -1.34% vs market  -2.63% over 5d
+ 30. 2025-01-24  trained on  81219 rows | accuracy  83.7%  (always-up  83.7%, momentum  46.9%) | top-5 picks  +0.25% vs market  +2.56% over 5d
+ 31. 2025-03-05  trained on  82591 rows | accuracy  51.0%  (always-up  51.0%, momentum  51.0%) | top-5 picks  -2.10% vs market  -0.44% over 5d
+ 32. 2025-06-02  trained on  85384 rows | accuracy  20.4%  (always-up  77.6%, momentum  61.2%) | top-5 picks  +1.00% vs market  +1.66% over 5d
+ 33. 2025-08-04  trained on  87589 rows | accuracy  59.2%  (always-up  40.8%, momentum  57.1%) | top-5 picks  -0.80% vs market  -0.17% over 5d
+ 34. 2025-09-23  trained on  89255 rows | accuracy  79.6%  (always-up  12.2%, momentum  55.1%) | top-5 picks  -3.11% vs market  -2.20% over 5d
+ 35. 2026-01-28  trained on  93469 rows | accuracy  73.5%  (always-up  71.4%, momentum  30.6%) | top-5 picks  +2.53% vs market  +1.72% over 5d
+ 36. 2026-02-03  trained on  93665 rows | accuracy  22.4%  (always-up  77.6%, momentum  36.7%) | top-5 picks  +1.38% vs market  +1.64% over 5d
+ 37. 2026-05-21  trained on  97144 rows | accuracy  55.1%  (always-up  44.9%, momentum  36.7%) | top-5 picks  -1.66% vs market  -0.36% over 5d
+ 38. 2026-06-19  trained on  98124 rows | accuracy  28.6%  (always-up  28.6%, momentum  51.0%) | top-5 picks  -2.90% vs market  -0.90% over 5d
+ 39. 2026-09-02  trained on 100672 rows | accuracy  67.3%  (always-up  18.4%, momentum  73.5%) | top-5 picks  -3.49% vs market  -1.92% over 5d
+ 40. 2026-09-16  trained on 101113 rows | accuracy  63.3%  (always-up  69.4%, momentum  36.7%) | top-5 picks  +0.96% vs market  +1.53% over 5d
+
+SUMMARY
+  model accuracy            47.3%
+  'always up' accuracy      53.8%   (the bar to beat: markets mostly go up)
+  momentum guess accuracy   52.2%
+  dates model beat always-up: 13 of 40
+  learning check: accuracy first half 47.2%  ->  second half 47.4%
+  paper trade, top-5 picks each date (₹3800 each, after delivery charges): avg -0.55% per 5d
+  market (all stocks, no charges) same dates:                         avg +0.25% per 5d
+  top-5 beat the market on 8 of 40 dates
+
+Honest reading: up/down prediction near 50-55% is normal even for professionals; what matters is whether
+the picks beat simply holding the market AFTER charges, consistently, on dates the model never saw.
