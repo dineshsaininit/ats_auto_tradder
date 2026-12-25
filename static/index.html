@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AASIOM">
+<link rel="apple-touch-icon" href="/static/logo.png">
 <title>Aasiom Live Markets</title>
 <link rel="icon" type="image/png" href="/static/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -354,6 +360,59 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 @media (max-width:900px){.hstats .hs.opt{display:none} nav kbd{display:none}}
 @media (max-width:640px){header{padding:8px 16px;gap:10px;flex-wrap:wrap}.brand img{height:28px}nav{order:3;width:100%}nav button{flex:1;justify-content:center;padding:7px 6px}
   main,.strip{padding-left:16px;padding-right:16px}.banner{margin:10px 16px 0}.hide-m{display:none}.grid{grid-template-columns:repeat(2,1fr)}.search{max-width:none;flex-basis:100%}}
+
+/* ---------- phone app layout ---------- */
+@media (max-width:640px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% -10%,rgba(24,214,198,.10),transparent 60%),var(--bg)}
+  header{padding:calc(8px + env(safe-area-inset-top)) 14px 8px;gap:8px;flex-wrap:nowrap;justify-content:space-between}
+  .brand img{height:26px}
+  .hstats{gap:8px}.hstats .hs:not(:has(#clock)){display:none}.hstats .hs b{font-size:12px}.hstats .hs span{display:none}
+  .mpill{padding:5px 10px;font-size:11px}
+  .pill{padding:5px 9px;font-size:11px}
+  nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));order:0;width:auto;z-index:60;
+      display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:2px;padding:6px;
+      border-radius:20px;background:rgba(11,20,34,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      border:1px solid rgba(36,55,90,.9);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 1px rgba(24,214,198,.08) inset;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;scroll-snap-align:center;flex-direction:column;gap:2px;min-width:74px;min-height:48px;padding:6px 10px;
+      font-size:11px;border-radius:14px;justify-content:center;line-height:1.1}
+  nav button.on{background:linear-gradient(160deg,rgba(24,214,198,.28),rgba(0,240,255,.08));box-shadow:inset 0 0 0 1px rgba(24,214,198,.45),0 0 18px rgba(24,214,198,.18)}
+  nav kbd{display:none}
+  .strip{padding:10px 14px 4px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .strip::-webkit-scrollbar{display:none}
+  .idx{min-width:142px;scroll-snap-align:start;padding:10px 12px;border-radius:16px}
+  .idx .p{font-size:16px}
+  .nticker{margin:6px 14px 0;border-radius:14px}
+  main,.strip{padding-left:14px;padding-right:14px}
+  main{gap:12px;padding-top:10px}
+  .card{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+  .card-h{flex-wrap:wrap;gap:8px;padding:14px}
+  .card-h h2{font-size:15px}
+  input,select,textarea{font-size:16px !important}
+  .brow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .brow>.fld{min-width:0}
+  .brow>.fld input{width:100%}
+  .fld>span{font-size:10px}
+  .seg{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .seg::-webkit-scrollbar{display:none}
+  .seg button{flex:1 0 auto;min-height:40px;padding:8px 12px;font-size:13px}
+  .tog{gap:8px}
+  .tog label{min-height:40px;padding:8px 12px;font-size:12.5px;border-radius:12px}
+  .bigbtn{padding:18px 12px;font-size:19px;border-radius:18px;box-shadow:0 14px 34px rgba(24,214,198,.22)}
+  .bigbtn small{font-size:11px}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{font-size:12.5px}
+  td,th{padding:9px 8px}
+  .botgrid{gap:12px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .search{max-width:none;flex-basis:100%}
+  .search input{min-height:42px}
+  .hide-m{display:none}
+  .banner{margin:10px 14px 0;border-radius:14px}
+  button{touch-action:manipulation}
+}
+@media (max-width:380px){.brow{grid-template-columns:1fr}.idx{min-width:128px}nav button{min-width:66px}}
 </style>
 </head>
 <body>
@@ -467,6 +526,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
               <div class="brow">
                 <label class="fld" title="After a losing trade, wait this many candles before the next buy (freqtrade CooldownPeriod)"><span>Cool-down after a loss (candles)</span><input id="bCool" type="number" min="0" max="50" step="1" value="2"></label>
                 <label class="fld" title="No new automatic buys for the rest of the day after this many losing trades (freqtrade StoplossGuard). 0 = off"><span>Stop for the day after N losses</span><input id="bMaxL" type="number" min="0" max="50" step="1" value="3"></label>
+                <label class="fld" title="The learned model (trained on years of replayed NIFTY 50 trades) must give the setup at least this win chance. 0 = off. Only works on the timeframe it was trained on."><span>Min learned win chance %</span><input id="bProb" type="number" min="0" max="90" step="1" value="0"></label>
               </div>
               <div class="fld"><span>Options</span><div class="tog">
                 <label title="Backtest this symbol first and switch off patterns that lost money on it"><input type="checkbox" id="bLearn" checked>Learn from history first</label>
@@ -474,6 +534,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
                 <label title="Breakouts need above-average volume"><input type="checkbox" id="bVol" checked>Volume confirmation</label>
                 <label title="Before every pattern-based buy, Claude reviews the setup (a few seconds). If it says WAIT or AVOID the bot skips that trade. Uses your Anthropic API credits."><input type="checkbox" id="bAi">Claude must approve each buy</label>
                 <label title="If a high-impact negative headline about this stock came out in the last 6 hours (24 h on daily candles), the bot does not buy, and an open position is sold. News also counts as one of the trend filters."><input type="checkbox" id="bNews" checked>Block buys on fresh bad news</label>
+                <label title="Turtle trend system on daily candles: buy a close at a new 55-day high above the 200-day average, hold, and sell when price closes below the 20-day low (the stop follows the 20-day low up, also at the broker). The only system that stayed profitable after Indian charges on 10 years of NIFTY 50 data. Sets 1D, Delivery, Long only."><input type="checkbox" id="bSwing">Swing trend mode (Turtle, daily)</label>
                 <label title="Recommended. Off = also buy reversal/bounce setups while the stock is still falling: more trades, lower quality"><input type="checkbox" id="bTrend" checked>Only buy with the trend</label>
                 <label title="Demo only: keep evaluating on the last closed bars even when the market is shut (for testing)"><input type="checkbox" id="bOff">Demo: run outside market hours</label>
               </div></div>
@@ -1696,7 +1757,7 @@ function botForm(){
   $('bAmt').value=BCFG.amount; $('bSl').value=BCFG.sl_pct; $('bTp').value=BCFG.tp_pct; $('bCyc').value=BCFG.cycles;
   segSet('bSizing',BCFG.sizing); segSet('bPreset',BCFG.preset); botSizeUI(); botLib();
   $('bLearn').checked=BCFG.learn; $('bTrail').checked=BCFG.trail; $('bVol').checked=BCFG.volume_confirm; $('bTrend').checked=BCFG.require_trend!==false; $('bAi').checked=!!BCFG.ai_confirm; $('bNews').checked=BCFG.news_veto!==false;
-  $('bCool').value=BCFG.cooldown_bars??2; $('bMaxL').value=BCFG.max_losses??3; fForm(); $('bOff').checked=BCFG.offhours;
+  $('bCool').value=BCFG.cooldown_bars??2; $('bMaxL').value=BCFG.max_losses??3; $('bProb').value=BCFG.min_prob??0; $('bSwing').checked=!!BCFG.swing; fForm(); $('bOff').checked=BCFG.offhours;
   $('bGroups').innerHTML=Object.keys(BOT.groups).map(g=>`<label title="${esc(BG_NAMES[g]||g)}"><input type="checkbox" value="${g}" ${BCFG.groups.includes(g)?'checked':''}>${esc(BG_SHORT[g]||g)} <span class="dim">${BOT.groups[g].length}</span></label>`).join('');
   const biasIds=BOT.defaults.bias||['trend','fib','adx','macd','rsi','supertrend','vwap','cloud','psar'];
   $('bBias').innerHTML=biasIds.map(id=>`<label title="${esc((BOT.catalogue[id]||[])[1]||'')}"><input type="checkbox" value="${id}" ${BCFG.bias.includes(id)?'checked':''}>${esc(catN(id))}</label>`).join('');
@@ -1713,12 +1774,14 @@ function botReadForm(){
   Object.assign(BCFG,{risk_pct:num('bRisk',1),max_capital:num('bCap',0),qty:Math.max(1,Math.floor(num('bQty',1))),min_conf:num('bConf',50),min_rr:num('bRR',1.5),
     amount:Math.max(0,num('bAmt',1000)),sl_pct:Math.max(0,num('bSl',0)),tp_pct:Math.max(0,num('bTp',0)),cycles:Math.max(1,Math.min(50,Math.floor(num('bCyc',1)))),
     learn:$('bLearn').checked,trail:$('bTrail').checked,volume_confirm:$('bVol').checked,require_trend:$('bTrend').checked,ai_confirm:$('bAi').checked,news_veto:$('bNews').checked,
-    cooldown_bars:Math.max(0,Math.floor(num('bCool',2))),max_losses:Math.max(0,Math.floor(num('bMaxL',3))),offhours:$('bOff').checked,
+    cooldown_bars:Math.max(0,Math.floor(num('bCool',2))),max_losses:Math.max(0,Math.floor(num('bMaxL',3))),min_prob:Math.max(0,Math.min(90,num('bProb',0))),swing:$('bSwing').checked,offhours:$('bOff').checked,
     groups:[...$('bGroups').querySelectorAll('input:checked')].map(i=>i.value),bias:[...$('bBias').querySelectorAll('input:checked')].map(i=>i.value)});
   bSave();
 }
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='bSwing'&&e.target.checked){
+  BCFG.tf='1D'; BCFG.product='DELIVERY'; BCFG.dir='long'; BCFG.swing=true; segSet('bTf','1D'); segSet('bProd','DELIVERY'); segSet('bDir','long'); bSave(); } });
 function botParams(){ return {groups:BCFG.groups,bias:BCFG.bias,min_conf:BCFG.min_conf,min_rr:BCFG.min_rr,allow_short:BCFG.dir==='both',volume_confirm:BCFG.volume_confirm,require_trend:BCFG.require_trend!==false,news_veto:BCFG.news_veto!==false,
-  sl_pct:BCFG.sl_pct||0,tp_pct:BCFG.tp_pct||0,disabled:BCFG.off||[],min_er:BCFG.min_er||0}; }
+  sl_pct:BCFG.sl_pct||0,tp_pct:BCFG.tp_pct||0,disabled:BCFG.off||[],min_er:BCFG.min_er||0,min_prob:BCFG.min_prob||0,swing:!!BCFG.swing}; }
 function botSizeUI(){
   document.querySelectorAll('#p-bot [data-sz]').forEach(e=>e.hidden=e.dataset.sz!==BCFG.sizing);
   const t=BCFG.k&&T[BCFG.k], px=t?.ltp;
@@ -1774,7 +1837,7 @@ function botResetBt(t){ $('bBtOut').innerHTML='<div class="empty">'+t+'</div>'; 
 ['bTf','bProd','bDir'].forEach(id=>$(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   const key={bTf:'tf',bProd:'product',bDir:'dir'}[id]; BCFG[key]=b.dataset.v; segSet(id,b.dataset.v); bSave();
   if(id!=='bProd'){ bSig=null; botSigRender(); botAnalyze(); } botRender(); fHint(); botResetBt('Settings changed — run the backtest again.'); }));
-['bRisk','bCap','bQty','bConf','bRR','bLearn','bTrail','bVol','bTrend','bAi','bOff','bCool','bMaxL','bNews'].forEach(id=>$(id).addEventListener('change',()=>{ botReadForm(); clearTimeout(bSigT); bSigT=setTimeout(botAnalyze,400); }));
+['bRisk','bCap','bQty','bConf','bRR','bLearn','bTrail','bVol','bTrend','bAi','bOff','bCool','bMaxL','bProb','bNews','bSwing'].forEach(id=>$(id).addEventListener('change',()=>{ botReadForm(); clearTimeout(bSigT); bSigT=setTimeout(botAnalyze,400); }));
 $('bGroups').addEventListener('change',()=>{ botReadForm(); botAnalyze(); });
 $('bBias').addEventListener('change',()=>{ botReadForm(); botAnalyze(); });
 function botPick(k,sym,itype){

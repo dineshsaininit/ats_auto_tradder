@@ -730,6 +730,7 @@ DEFAULTS = {
     "require_trend": True,   # off = also take counter-trend setups (more trades, lower quality)
     "slippage_pct": 0.03,
     "news_veto": True,       # fresh high-impact news against the trade blocks the entry (and exits an open one)
+    "swing": False,          # Turtle trend mode (daily): 55-day breakout above SMA200, exit below the 20-day low
     "news": None,            # filled live by the trader: {"score", "n", "headlines", "veto_buy", "veto_sell", "why"}    # backtest only: fills assumed this % worse than the bar price on each side
 }
 
@@ -1539,8 +1540,56 @@ def bias(S, i, enabled, news=None):
 
 
 # ------------------------------------------------------------------ the decision
+SWING_LOOKBACK, SWING_EXIT = 55, 20
+
+
+def swing_stop(S, i):
+    """Turtle exit level: lowest low of the last 20 closed bars (only ever moves up while trailing)."""
+    return min(S.l[max(0, i - SWING_EXIT + 1):i + 1])
+
+
+def _swing_evaluate(S, i, P):
+    """Turtle-style trend entry, the only system here that stayed profitable after Indian charges on 10 years
+    of NIFTY 50 daily data (both halves tested separately): buy a close at a new 55-day high while price is
+    above its 200-day average; stop / exit = close below the 20-day low.  Long only, few trades, long holds."""
+    c, atr = S.c[i], S.atr[i] if _ok(S.atr[i]) else None
+    b_score, votes = bias(S, i, set(P["bias"]), P.get("news"))
+    out = {"signal": "WAIT", "dir": 0, "score": 0.0, "bias": round(b_score, 3), "votes": votes, "triggers": [], "news": P.get("news"),
+           "price": c, "atr": atr, "adx": S.adx[i] if _ok(S.adx[i]) else None, "time": S.t[i], "entry": None, "stop": None,
+           "target": None, "rr": None, "reasons": [], "conf": 0}
+    if i < SWING_LOOKBACK + 1 or not _ok(S.sma200[i]):
+        out["reasons"] = ["needs 200+ daily candles of history"]
+        return out
+    hi = max(S.h[i - SWING_LOOKBACK:i])
+    above = c > S.sma200[i]
+    if not above:
+        out["reasons"] = [f"price {c:.2f} is below its 200-day average {S.sma200[i]:.2f} - no uptrend, waiting"]
+        out["conf"] = 0
+        return out
+    if c < hi:
+        out["reasons"] = [f"uptrend, waiting for a close above the 55-day high {hi:.2f} ({100 * (hi / c - 1):.1f}% away)"]
+        out["conf"] = round(max(0, 60 - 400 * (hi / c - 1)))
+        return out
+    stop = swing_stop(S, i)
+    if atr and c - stop < 0.5 * atr:
+        stop = c - 2 * atr
+    risk = c - stop
+    nw = P.get("news") or {}
+    out.update(dir=1, entry=c, stop=round(stop, 4), target=round(c + 20 * risk, 4), rr=20.0, primary="high55_up",
+               score=1.0, conf=85, triggers=[{"id": "high55_up", "dir": 1, "w": 1.0, "stop": stop, "target": None, "lag": 0,
+                                              "note": f"close {c:.2f} above the 55-day high {hi:.2f}, above SMA200", "notes": []}])
+    if P.get("news_veto", True) and "news" in P["bias"] and nw.get("veto_buy"):
+        out["reasons"] = [f"fresh high-impact negative news: “{nw['veto_buy']}”"]
+        return out
+    out["signal"] = "BUY"
+    out["reasons"] = [f"Turtle breakout: new 55-day high above the 200-day average; exit below the 20-day low ({stop:.2f})"]
+    return out
+
+
 def evaluate(S, i, params=None):
     P = dict(DEFAULTS, **(params or {}))
+    if P.get("swing"):
+        return _swing_evaluate(S, i, P)
     enabled_trig = {t for g in P["groups"] for t in GROUPS.get(g, [])} - set(P.get("disabled") or [])
     b_score, votes = bias(S, i, set(P["bias"]), P.get("news"))
     c, atr = S.c[i], S.atr[i] if _ok(S.atr[i]) else None
@@ -1691,6 +1740,13 @@ def _overrides(P):
 def exit_check(S, i, side, params=None):
     """Signal-based exit for an open position (stops/targets are handled on ticks)."""
     P = dict(DEFAULTS, **(params or {}))
+    if P.get("swing"):
+        nw = P.get("news") or {}
+        if P.get("news_veto", True) and "news" in P["bias"] and side > 0 and nw.get("veto_buy"):
+            return f"high-impact negative news: {nw['veto_buy'][:90]}"
+        if i >= SWING_EXIT and S.c[i] < min(S.l[i - SWING_EXIT:i]):
+            return "closed below the 20-day low (Turtle exit)"
+        return None
     enabled_trig = {t for g in P["groups"] for t in GROUPS.get(g, [])} - set(P.get("disabled") or [])
     b_score, _ = bias(S, i, set(P["bias"]), P.get("news"))
     nw = P.get("news") or {}
@@ -1805,7 +1861,9 @@ def backtest(bars, params=None, capital=100000.0, risk_pct=1.0, segment="EQ", pr
                 pos = None
                 continue
             # trail (on close) & breakeven after 1R
-            if _ok(S.atr[i]):
+            if P.get("swing"):
+                pos["stop"] = max(pos["stop"], swing_stop(S, i)) if side > 0 else pos["stop"]
+            elif _ok(S.atr[i]):
                 if side > 0:
                     pos["best"] = max(pos["best"], S.c[i])
                     ns = pos["best"] - P["trail_atr"] * S.atr[i]

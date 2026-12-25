@@ -112,7 +112,8 @@ one weak candle, or a target that is ambitious-but-possible are NOT reasons to w
 if useful, give better_stop / better_target. Say WAIT only for a concrete, serious red flag: price already ran
 past most of the target, a huge rejection candle against the trade right at entry, or entry right into a major
 level the trade must break. Say AVOID only when the setup is clearly wrong (pattern does not fit, trend clearly
-against the trade). Use ONLY this data - no invented facts. Be brief and cite numbers. Never promise profit."""
+against the trade). If learned_model is present, weigh its measured win_chance and expected_R heavily: a low
+win_chance is a strong reason to WAIT. Use ONLY this data - no invented facts. Be brief and cite numbers. Never promise profit."""
 
 REVIEW_SCHEMA = {
     "type": "object",

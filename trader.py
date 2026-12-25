@@ -23,6 +23,10 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import strategies as stg
+try:
+    from ml import model as ml_model
+except Exception:          # lightgbm missing: the rules engine works exactly as before
+    ml_model = None
 
 try:
     import claude_ai
@@ -255,7 +259,7 @@ class Trader:
         seg = self._segment(m)
         product = "DELIVERY" if cfg.get("product") == "DELIVERY" else "INTRADAY"
         params = {kk: cfg[kk] for kk in ("groups", "bias", "min_conf", "min_rr", "allow_short", "volume_confirm", "sl_pct", "tp_pct",
-                                         "carry", "require_trend", "min_er") if kk in cfg}
+                                         "carry", "require_trend", "min_er", "min_prob", "swing") if kk in cfg}
         user_off = [x for x in (cfg.get("disabled") or []) if x in stg.CATALOGUE]
         params["disabled"] = list(user_off)
         params["min_conf"] = float(params.get("min_conf", stg.DEFAULTS["min_conf"]))
@@ -473,6 +477,9 @@ class Trader:
                            "signal": sig.get("signal", "BUY"), "pattern": name(sig.get("primary")), "confidence_pct": sig.get("conf"),
                            "entry": sig.get("entry") or sig.get("price"), "stop": sig.get("stop"), "target": sig.get("target"),
                            "reward_risk": sig.get("rr"), "bot_notes": sig.get("reasons") or []},
+            "learned_model": ({"win_chance": sig["ml"]["p"], "expected_R_after_charges": sig["ml"]["er"],
+                               "note": "LightGBM trained on years of this engine's replayed NIFTY 50 trades; "
+                                       "measured odds from the past, not a promise"} if sig.get("ml") else None),
             "patterns_on_last_bars": [{"pattern": name(t["id"]), "direction": "up" if t["dir"] > 0 else "down",
                                        "detail": t.get("note"), "bars_ago": t.get("lag", 0)} for t in sig.get("triggers") or []],
             "trend_momentum_votes": [{"filter": name(v["id"]), "vote": round(v["vote"], 2), "reading": v["why"]} for v in sig.get("votes") or []],
@@ -661,9 +668,15 @@ class Trader:
         b["signal"]["triggers"] = [{"id": x["id"], "dir": x["dir"], "note": x["note"]} for x in sig["triggers"]]
         if sig["signal"] in ("BUY", "SELL"):
             self.db.save_signal(uuid.uuid4().hex[:12], b["k"], b["tf"], sig)
+            sig["ml"] = self._ml(S, sig, b["tf"])
+            b["signal"]["ml"] = sig["ml"]
             er = self.expected_r(b, sig)
             b["signal"]["er"] = er
-            if b.get("fleet"):
+            block = self._ml_block(b, sig)
+            if block:
+                b["msg"] = block
+                self._ev(b, block)
+            elif b.get("fleet"):
                 self._queue_candidate(b, sig)
             elif er <= self._min_er(b):
                 b["msg"] = f"Signal found, but expected profit after charges is {er:+.2f}R - skipped, still watching"
@@ -688,7 +701,15 @@ class Trader:
         b["last_bar"] = bars[-1][0]
         S = stg.Series(bars, intraday=b["tf"] != "1D")
         i = S.n - 1
-        if b["trail"] and not math.isnan(S.atr[i]):
+        if (b.get("params") or {}).get("swing") and b["side"] > 0:
+            ns = tick_round(stg.swing_stop(S, i))
+            if ns > b["stop"]:
+                b["trailed"] = True
+                self._ev(b, f"Stop moved {b['stop']:.2f} → {ns:.2f} (20-day low)")
+                b["stop"] = ns
+                if b["mode"] == "real":
+                    self._modify_broker_sl(b)
+        elif b["trail"] and not math.isnan(S.atr[i]):
             side, c = b["side"], S.c[i]
             b["best"] = max(b["best"], c) if side > 0 else min(b["best"], c)
             ns = b["best"] - side * stg.DEFAULTS["trail_atr"] * S.atr[i]
@@ -742,6 +763,11 @@ class Trader:
         own record on this stock when 'learn from history' measured it. Small nudge from the news score."""
         conf = float(sig.get("conf") or 0)
         rr = float(sig.get("rr") or 0)
+        ml = sig.get("ml")
+        if ml:            # measured on years of replayed trades, already after charges + slippage
+            er = float(ml["er"])
+            nw = (sig.get("news") or {}).get("score")
+            return round(er + (0.2 * float(nw) if nw else 0.0), 3)
         p0 = 0.25 + 0.30 * min(conf, 100) / 100
         er = p0 * rr - (1 - p0)
         per = ((b.get("learned") or {}).get("per") or {}).get(sig.get("primary"))
@@ -769,6 +795,31 @@ class Trader:
             er += 0.2 * float(nw)
         return round(er, 3)
 
+    def _ml(self, S, sig, tf):
+        """Learned win chance + expected R for this setup (None if no model for this timeframe)."""
+        if not ml_model:
+            return None
+        m = ml_model.get()
+        if not m.ok or m.meta.get("tf") != tf:
+            return None
+        try:
+            return m.predict(S, S.n - 1, sig)
+        except Exception as e:
+            print(f"[trader] ML predict failed: {e}", flush=True)
+            return None
+
+    def _ml_block(self, b, sig):
+        """Message if the learned model's win chance is under the user's minimum, else None."""
+        ml = sig.get("ml")
+        try:
+            need = float((b.get("params") or {}).get("min_prob") or 0)
+        except (TypeError, ValueError):
+            need = 0.0
+        if ml and need > 0 and ml["p"] * 100 < need:
+            return (f"Signal found, but the learned model gives it only {ml['p'] * 100:.0f}% win chance "
+                    f"(you need {need:.0f}%) - skipped, still watching")
+        return None
+
     def _min_er(self, b):
         try:
             return max(0.0, float((b.get("params") or {}).get("min_er") or 0))
@@ -785,7 +836,9 @@ class Trader:
             q = self.cands.setdefault(b["fleet"], [])
             q[:] = [c for c in q if c["b"] is not b]
             q.append({"b": b, "sig": sig, "er": er, "t": time.time()})
-        b["msg"] = f"Signal found (expected {er:+.2f}R) - ranking it against the other stocks"
+        ml = sig.get("ml")
+        tag = f", learned win chance {ml['p'] * 100:.0f}%" if ml else ""
+        b["msg"] = f"Signal found (expected {er:+.2f}R{tag}) - ranking it against the other stocks"
 
     def _dispatch_ranked(self):
         """Every few seconds: once a fleet's signals have had time to arrive (20 s window, or all checks done),
