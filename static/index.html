@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#060b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="AASIOM">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -359,7 +359,7 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 
 @media (max-width:1280px){main{grid-template-columns:minmax(0,1fr)}.detail{position:static}.tw{max-height:none}}
 @media (max-width:900px){.hstats .hs.opt{display:none} nav kbd{display:none}}
-@media (max-width:640px){header{padding:8px 16px;gap:10px;flex-wrap:wrap}.brand img{height:28px}nav{order:3;width:100%}nav button{flex:1;justify-content:center;padding:7px 6px}
+@media (max-width:640px){
   main,.strip{padding-left:16px;padding-right:16px}.banner{margin:10px 16px 0}.hide-m{display:none}.grid{grid-template-columns:repeat(2,1fr)}.search{max-width:none;flex-basis:100%}}
 
 
@@ -372,55 +372,74 @@ pre.raw{margin:0;max-height:340px;overflow:auto;padding:12px 14px;font:11.5px/1.
 /* ---------- phone app layout ---------- */
 @media (max-width:640px){
   html{-webkit-text-size-adjust:100%}
-  body{padding-bottom:calc(74px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% -10%,rgba(24,214,198,.10),transparent 60%),var(--bg)}
-  header{padding:calc(8px + env(safe-area-inset-top)) 14px 8px;gap:8px;flex-wrap:nowrap;justify-content:space-between}
-  .brand img{height:26px}
-  .hstats{gap:8px}.hstats .hs:not(:has(#clock)){display:none}.hstats .hs b{font-size:12px}.hstats .hs span{display:none}
-  .mpill{padding:5px 10px;font-size:11px}
-  .pill{padding:5px 9px;font-size:11px}
-  nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));order:0;width:auto;z-index:60;
-      display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:2px;padding:6px;
-      border-radius:20px;background:rgba(11,20,34,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-      border:1px solid rgba(36,55,90,.9);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 1px rgba(24,214,198,.08) inset;scrollbar-width:none}
+  body{font-size:14px;padding-bottom:calc(84px + env(safe-area-inset-bottom));
+       background:radial-gradient(130% 55% at 50% -8%,rgba(24,214,198,.14),transparent 62%),radial-gradient(90% 40% at 100% 100%,rgba(27,61,115,.25),transparent 60%),var(--bg)}
+  /* top bar: always below the phone's status bar / notch, one tidy row */
+  header{position:sticky;top:0;z-index:50;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;
+         min-height:calc(56px + env(safe-area-inset-top));padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;
+         background:linear-gradient(180deg,#060b14 0%,#08101d 100%);backdrop-filter:none;-webkit-backdrop-filter:none;   /* a filter here would trap the fixed tab bar inside the header */
+         border-bottom:1px solid rgba(36,55,90,.7);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(24,214,198,.55),transparent)}
+  .brand{flex:0 0 auto}.brand img{height:28px}
+  .hstats{margin-left:auto;gap:6px;flex:0 1 auto;min-width:0}
+  .hstats .hs{display:none}
+  .mpill{padding:6px 11px;font-size:11px;letter-spacing:.04em}
+  .pill{padding:6px 10px;font-size:11px}
+  .pill #pillt{max-width:72px;overflow:hidden;text-overflow:ellipsis}
+  /* bottom tab bar */
+  nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));order:0;width:auto;z-index:60;margin:0;
+      display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;gap:2px;padding:6px;border-radius:22px;
+      background:rgba(11,20,34,.94);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+      border:1px solid rgba(36,55,90,.95);box-shadow:0 14px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04);scrollbar-width:none}
   nav::-webkit-scrollbar{display:none}
-  nav button{flex:0 0 auto;scroll-snap-align:center;flex-direction:column;gap:2px;min-width:74px;min-height:48px;padding:6px 10px;
-      font-size:11px;border-radius:14px;justify-content:center;line-height:1.1}
-  nav button.on{background:linear-gradient(160deg,rgba(24,214,198,.28),rgba(0,240,255,.08));box-shadow:inset 0 0 0 1px rgba(24,214,198,.45),0 0 18px rgba(24,214,198,.18)}
+  nav button{position:relative;flex:0 0 auto;scroll-snap-align:center;flex-direction:column;gap:3px;min-width:76px;min-height:50px;padding:7px 10px;
+      font-size:11px;font-weight:700;border-radius:16px;justify-content:center;line-height:1.1;color:var(--muted);transition:background .2s,color .2s}
+  nav button.on{color:var(--brand2);background:linear-gradient(160deg,rgba(24,214,198,.26),rgba(0,240,255,.07));box-shadow:inset 0 0 0 1px rgba(24,214,198,.45),0 0 22px rgba(24,214,198,.16)}
+  nav button.on::after{content:"";position:absolute;bottom:4px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:3px;background:var(--brand2)}
   nav kbd{display:none}
-  .strip{padding:10px 14px 4px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav button::before{font-size:18px;line-height:1;filter:saturate(.9)}
+  nav button[data-p=watch]::before{content:"☆"} nav button[data-p=chain]::before{content:"⛓"}
+  nav button[data-p=fut]::before{content:"⏱"} nav button[data-p=chart]::before{content:"📈"}
+  nav button[data-p=news]::before{content:"📰"}
+  nav button .nbadge{position:absolute;top:4px;right:10px}
+  /* index strip + news */
+  .strip{display:flex;padding:12px 14px 4px;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .strip::-webkit-scrollbar{display:none}
-  .idx{min-width:142px;scroll-snap-align:start;padding:10px 12px;border-radius:16px}
-  .idx .p{font-size:16px}
-  .nticker{margin:6px 14px 0;border-radius:14px}
-  main,.strip{padding-left:14px;padding-right:14px}
-  main{gap:12px;padding-top:10px}
-  .card{border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
-  .card-h{flex-wrap:wrap;gap:8px;padding:14px}
-  .card-h h2{font-size:15px}
+  .idx{min-width:146px;scroll-snap-align:start;padding:11px 13px;border-radius:18px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+  .idx .n{font-size:10px}.idx .p{font-size:16.5px}
+  .nticker{margin:8px 14px 0;border-radius:14px}
+  .banner{margin:10px 14px 0;border-radius:14px}
+  /* content */
+  main{padding:12px 14px 0;gap:14px}
+  .card{border-radius:20px;border-color:rgba(36,55,90,.85);background:linear-gradient(170deg,rgba(15,27,46,.96),rgba(11,20,34,.98));box-shadow:0 12px 32px rgba(0,0,0,.3)}
+  .card-h{flex-wrap:wrap;gap:8px;padding:15px 15px 12px}
+  .card-h h2{font-size:15.5px;letter-spacing:.01em}
   input,select,textarea{font-size:16px !important}
-  .brow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .brow>.fld{min-width:0}
-  .brow>.fld input{width:100%}
-  .fld>span{font-size:10px}
-  .seg{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .fld input,.fld select{min-height:44px;border-radius:12px}
+  .brow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .brow>.fld{min-width:0}.brow>.fld input{width:100%}
+  .brow>*:has(.seg),.brow>*:has(.search),.brow>*:not(.fld),.brow>.fld:has(textarea){grid-column:1/-1}
+  .fld>span{font-size:10px;letter-spacing:.07em}
+  .seg{width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;border-radius:12px;padding:3px}
   .seg::-webkit-scrollbar{display:none}
-  .seg button{flex:1 0 auto;min-height:40px;padding:8px 12px;font-size:13px}
+  .seg button{flex:1 0 auto;min-height:40px;padding:8px 12px;font-size:13px;border-radius:9px}
   .tog{gap:8px}
-  .tog label{min-height:40px;padding:8px 12px;font-size:12.5px;border-radius:12px}
-  .bigbtn{padding:18px 12px;font-size:19px;border-radius:18px;box-shadow:0 14px 34px rgba(24,214,198,.22)}
+  .tog label{min-height:42px;padding:9px 12px;font-size:12.5px;border-radius:12px}
+  .bigbtn{padding:19px 12px;font-size:19px;border-radius:20px;box-shadow:0 16px 36px rgba(24,214,198,.25)}
   .bigbtn small{font-size:11px}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  table{font-size:12.5px}
-  td,th{padding:9px 8px}
-  .botgrid{gap:12px}
+  table{font-size:12.5px} td,th{padding:10px 8px}
   .grid{grid-template-columns:repeat(2,1fr)}
-  .search{max-width:none;flex-basis:100%}
-  .search input{min-height:42px}
+  .search{max-width:none;flex-basis:100%}.search input{min-height:44px;border-radius:12px}
   .hide-m{display:none}
-  .banner{margin:10px 14px 0;border-radius:14px}
-  button{touch-action:manipulation}
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .instbtn{bottom:calc(96px + env(safe-area-inset-bottom))}
+  .page{animation:pgin .22s ease-out}
 }
-@media (max-width:380px){.brow{grid-template-columns:1fr}.idx{min-width:128px}nav button{min-width:66px}}
+@keyframes pgin{from{opacity:.0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:380px){.brow{grid-template-columns:1fr}.idx{min-width:132px}nav button{min-width:68px}.brand img{height:24px}}
+/* installed app (standalone): no browser bar, so give the status bar room on every phone */
+@media (display-mode:standalone){header{padding-top:calc(env(safe-area-inset-top) + 10px)}}
 </style>
 </head>
 <body>
@@ -2239,6 +2258,11 @@ let _inst=null; const ib=document.createElement('button'); ib.className='instbtn
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); _inst=e; ib.style.display='block'; });
 ib.addEventListener('click',async()=>{ if(!_inst) return; _inst.prompt(); await _inst.userChoice; _inst=null; ib.style.display='none'; });
 window.addEventListener('appinstalled',()=>{ ib.style.display='none'; });
+
+// phone tab bar: keep the open tab in view
+function navCenter(){ const b=document.querySelector('nav button.on'); if(b&&innerWidth<=640) b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'}); }
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(navCenter,60)));
+addEventListener('load',()=>setTimeout(navCenter,300)); addEventListener('hashchange',()=>setTimeout(navCenter,60));
 </script>
 </body>
 </html>
